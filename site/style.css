@@ -85,7 +85,11 @@ output{color:#94aaa1;font-size:16px}
 .dial button.hit{background:radial-gradient(#b8ffe08c,transparent 68%)}
 .dial button:focus-visible{outline-offset:-4px;border-radius:50%}
 
-.tools ul{list-style:none;display:grid;gap:clamp(18px,3vh,34px)}
+.tools{--shot:min(21vw,33svh)}
+.tools .text{width:min(47vw,860px)}
+.tools ul{position:relative;list-style:none;display:grid;align-content:center;gap:clamp(18px,3vh,34px);padding-right:calc(var(--shot) + 3.5vw);min-height:calc(var(--shot)*2.23)}
+.shot{position:absolute;right:0;top:50%;width:var(--shot);height:auto;border-radius:calc(var(--shot)*.1);box-shadow:0 0 0 1px #3f7a62,0 0 0 6px #050d0a,0 0 0 7px #24483a,0 30px 80px #000c;opacity:0;transform:translateY(-44%) scale(.95);transition:opacity .5s,transform .9s var(--out)}
+.tools li.on .shot{opacity:1;transform:translateY(-50%)}
 .tools h3{font-size:clamp(44px,min(5.4vw,10.5vh),96px);font-weight:750;letter-spacing:-.052em;line-height:1;color:#35504a;transition:color .6s}
 .tools li div{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .7s var(--out),opacity .5s}
 .tools li p{overflow:hidden;font-size:clamp(18px,1.35vw,22px);max-width:28em}
@@ -148,6 +152,8 @@ footer>:not(.brand){padding:10px 0}footer>:not(.brand):hover{color:var(--mint)}
 .flat #tools,.flat #features{height:auto;margin-top:0}
 .flat .pane{position:relative;height:auto;gap:8vw}
 .flat .right .text{margin:0}.flat .text{width:min(100%,680px)}
+.flat .tools .text{width:100%}.flat .tools ul{padding:0;gap:9vh}.flat .tools li{display:grid;grid-template-columns:1fr var(--shot);column-gap:6vw}.flat .tools li h3{align-self:end}
+.flat .shot{position:static;grid-area:1/2/3;opacity:1;transform:none!important}
 .flat .tools li div{grid-template-rows:1fr;opacity:1}.flat .tools h3{color:#fff}.flat .tools li p{padding-top:.7em}
 .flat .dial{position:relative;inset:auto;width:min(34vw,420px);aspect-ratio:1;margin:auto;border-radius:50%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);background:radial-gradient(#0a1c16 62%,#0ea267 63%,#b9ffe0 66%,#036540 70%)}
 .flat .dial button{position:relative;display:grid;place-items:center;font-size:26px;font-weight:700}
@@ -176,7 +182,8 @@ h1{font-size:clamp(50px,15vw,112px)}h2{font-size:clamp(44px,12.5vw,92px)}
 .text>p,.reveal>p{font-size:17px;line-height:1.45;margin-top:.8em}
 #features .reveal>p+p{margin-top:.2em}
 .try{margin-top:1em}output{font-size:15px}
-.tools ul{gap:10px}.tools h3{font-size:clamp(36px,10.5vw,76px)}.tools li p{font-size:17px;line-height:1.45}
+.tools{--shot:min(36vw,19svh)}.tools .text{width:100%}.tools ul{gap:10px;padding-right:calc(var(--shot) + 22px)}.tools h3{font-size:clamp(34px,9.6vw,76px)}.tools li p{font-size:16px;line-height:1.4}
+.flat .tools{--shot:40vw}
 #tools{height:260svh;margin-top:30svh}#features{height:160svh;margin-top:70svh}
 .why{padding-block:12svh 8svh;margin-top:20svh}
 .why table{margin-top:28px}.why thead{position:absolute;clip-path:inset(50%)}

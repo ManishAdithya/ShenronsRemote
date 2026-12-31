@@ -8,7 +8,7 @@
 
 | Remote | YouTube typing | Casting | Saved TVs |
 | --- | --- | --- | --- |
-| ![Remote screen with a glass directional pad](site/assets/screens/remote.webp) | ![YouTube search typed from the phone keyboard](site/assets/screens/keyboard.webp) | ![Casting and screen mirroring options](site/assets/screens/cast.webp) | ![Finding and switching TVs](site/assets/screens/setup.webp) |
+| ![Remote screen with a glass directional pad](site/assets/screens/remote.webp) | ![YouTube search typed from the phone keyboard](site/assets/screens/keyboard.webp) | ![Casting and screen mirroring options](site/assets/screens/cast.webp) | ![Switching between saved TVs](site/assets/screens/saved.webp) |
 
 - **Everyday controls** — directional pad, volume, playback, input and power. Hold an arrow or volume key to repeat it.
 - **YouTube typing** — write a search on the phone and the app enters it on the TV's letter grid.

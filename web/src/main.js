@@ -72,8 +72,7 @@ function story() {
     else a.removeAttribute('aria-current')
   }
   root.style.setProperty('--veil', clamp(1 - 2 * Math.min(at, Math.abs(at - 2))))
-  // Hold each screen, then turn to the next.
-  return { at, near, step: Math.min(2, step + clamp((q - step - .78) / .22) * (step < 2 ? 1 : 0)) }
+  return { at, near }
 }
 const header = get('header')
 
@@ -83,7 +82,6 @@ function sync() {
   const s = story()
   if (!stage) return
   stage.view.want = s.at
-  stage.view.wantStep = s.step
   if (s.near !== shown) { shown = s.near; tvMode() }
   if (still) calmFrame()
 }
@@ -96,7 +94,7 @@ function tvMode() {
 // Reduced or paused motion: cut between finished compositions.
 let stillKey = '', fade
 function calmFrame(force) {
-  const key = Math.round(stage.view.want) + ':' + Math.round(stage.view.wantStep)
+  const key = String(Math.round(stage.view.want))
   if (key === stillKey && !force) return
   const cut = stillKey && key !== stillKey
   stillKey = key
@@ -223,14 +221,14 @@ async function boot() {
   const probe = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true })
   if (!probe) return flat('no hardware WebGL 2')
   probe.getExtension('WEBGL_lose_context')?.loseContext()
-  const [remote, type, cast, change, dragon, map] = await Promise.all(['screens/remote', 'screens/keyboard', 'screens/cast', 'screens/setup', 'dragon', 'dragon-map'].map(n => load(`assets/${n}.webp`)))
-  const made = createStage(canvas, { remote, type, cast, switch: change, dragon, map }, { onDial })
+  const [remote, dragon, map] = await Promise.all(['screens/remote', 'dragon', 'dragon-map'].map(n => load(`assets/${n}.webp`)))
+  const made = createStage(canvas, { remote, dragon, map }, { onDial })
   await made.ready
   stage = made
   if (location.hash === '#debug') window.__q = () => stage.quality()
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); flat('graphics context lost') })
   measure(); sync()
-  if (scrollY > innerHeight * .3) { stage.view.intro = 1; stage.view.at = stage.view.want; stage.view.step = stage.view.wantStep }
+  if (scrollY > innerHeight * .3) { stage.view.intro = 1; stage.view.at = stage.view.want }
   setStill(still)
   root.classList.add('live')
 }

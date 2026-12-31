@@ -24,7 +24,7 @@ const poses = [
     n: { fov: 48, shift: [0, -.2], cam: [0, .3, 9.6], phone: [.26, .03, 0] },
   },
   { // Type it. Cast it. Switch it.
-    cam: [.6, .1, 8.8], look: [0, .06, 0], fov: 32, shift: [-.23, -.02], phone: [0, .02, .3], rot: [0, .3, .04],
+    cam: [.6, .1, 8.8], look: [0, .06, 0], fov: 38, shift: [-.275, -.02], phone: [0, .02, .3], rot: [-.03, .34, -.06],
     explode: 0, tv: 0, tvY: -5.5, glow: .8, pool: [0, .2],
     n: { fov: 51, shift: [0, .2], phone: [.2, .02, .3] },
   },
@@ -123,7 +123,7 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
     motes.material.uniforms.uSize.value = height * ratio / 420
   }
 
-  const view = { at: 0, want: 0, step: 0, wantStep: 0, intro: 0, calm: false, x: 0, y: 0, px: 0, py: 0, skip: false }
+  const view = { at: 0, want: 0, intro: 0, calm: false, x: 0, y: 0, px: 0, py: 0, skip: false }
   const look = new THREE.Vector3(), eye = new THREE.Vector3(), point = new THREE.Vector3()
   const pick = (i, k) => (narrow && poses[i].n && poses[i].n[k] !== undefined ? poses[i].n[k] : poses[i][k])
   let time = 4, pulse = null
@@ -160,18 +160,13 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
 
     const p = blend('phone'), r = blend('rot')
     phone.group.position.set(p[0], p[1] - (1 - outQuint((intro - .16) / .72)) * 3.9 + Math.sin(time * .8) * .035 * drift, p[2])
-    const spin = view.at > .5 ? view.step : 0
     phone.group.rotation.set(
       r[0] - view.py * .06 + Math.sin(time * .6) * .012 * drift,
       r[1] - (1 - settle) * TAU * 1.25 + view.px * .13,
       r[2] + (1 - settle) * .5, 'YXZ')
     phone.group.visible = view.at < 2.98 || view.at > 3.02
     phone.state.explode = blend('explode')
-    const screens = ['type', 'cast', 'switch']
-    phone.show(view.at > .5 && view.at < 1.5 ? screens[Math.min(2, Math.round(spin))] : 'remote')
-    // The picture dips to black and back whenever it changes.
-    const gap = Math.min(Math.abs(view.at - .5), Math.abs(view.at - 1.5), view.at > .5 && view.at < 1.5 ? Math.abs(spin % 1 - .5) : 1)
-    phone.state.light = (.15 + .85 * smooth((intro - .42) / .2)) * (view.calm ? 1 : smooth(gap / .22))
+    phone.state.light = .15 + .85 * smooth((intro - .42) / .2)
     phone.update(dt)
 
     tv.group.visible = blend('tv') > .01
@@ -229,13 +224,12 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
 
   function frame(dt) {
     const slow = Math.min(dt, .05)
-    if (view.calm) { view.at = Math.round(view.want); view.step = Math.round(view.wantStep); view.intro = 1; view.px = view.py = 0 }
+    if (view.calm) { view.at = Math.round(view.want); view.intro = 1; view.px = view.py = 0 }
     else {
       time += slow
       const k = 1 - Math.exp(-slow * 5.5)
       view.at += (view.want - view.at) * k
       if (Math.abs(view.want - view.at) < .0004) view.at = view.want
-      view.step += (view.wantStep - view.step) * k
       view.px += (view.x - view.px) * (1 - Math.exp(-slow * 3))
       view.py += (view.y - view.py) * (1 - Math.exp(-slow * 3))
       if (view.intro < 1) view.intro = Math.min(1, view.intro + slow / (view.skip || view.want > .04 ? .7 : 4.2))

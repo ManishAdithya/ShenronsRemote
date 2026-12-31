@@ -41,7 +41,7 @@ export function createPhone(images, anisotropy = 8) {
     return t
   }
   const full = texture(images.remote)
-  const screens = { remote: texture(withoutControls(images.remote)), type: texture(images.type), cast: texture(images.cast), switch: texture(images.switch) }
+  const bare = texture(withoutControls(images.remote))
 
   const W = SW + .075, H = SH + .075, D = .13
   const titanium = new THREE.MeshPhysicalMaterial({ color: '#7d8b86', metalness: 1, roughness: .26, clearcoat: .4, clearcoatRoughness: .2, envMapIntensity: 1.25 })
@@ -57,7 +57,7 @@ export function createPhone(images, anisotropy = 8) {
 
   const screenMaterial = crisp(new THREE.MeshPhysicalMaterial({
     color: '#000000', roughness: .5, specularIntensity: .22, clearcoat: .22, clearcoatRoughness: .05, envMapIntensity: .3,
-    emissive: '#ffffff', emissiveMap: screens.remote, emissiveIntensity: 1,
+    emissive: '#ffffff', emissiveMap: bare, emissiveIntensity: 1,
   }))
   const screen = new THREE.Mesh(screenUv(new THREE.ShapeGeometry(rounded(SW, SH, .162), 28)), screenMaterial)
   screen.position.z = .003
@@ -149,7 +149,7 @@ export function createPhone(images, anisotropy = 8) {
   ring.position.set(cx, cy, .006)
   controls.add(ring)
 
-  const state = { explode: 0, screen: 'remote', light: 1 }
+  const state = { explode: 0, light: 1 }
   const ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * t * (t * (6 * t - 15) + 10) }
   function update(dt) {
     const spread = d => ease(state.explode * 1.45 - d)
@@ -169,12 +169,6 @@ export function createPhone(images, anisotropy = 8) {
     ring.rotation.z = e * 1.1
     ringFront.material.uniforms.uGlow.value = .4 + e * .25 + button.press * 1.8
   }
-  function show(name) {
-    if (state.screen === name) return
-    state.screen = name
-    screenMaterial.emissiveMap = screens[name]
-    controls.visible = name === 'remote'
-  }
   // Key centres in phone space, used to line the accessible buttons up with the model.
   const anchors = {
     OK: () => [cx, cy, button.holder.position.z], Up: () => [cx, cy + R * .65, pad.holder.position.z], Down: () => [cx, cy - R * .65, pad.holder.position.z],
@@ -184,5 +178,5 @@ export function createPhone(images, anisotropy = 8) {
     if (name === 'OK') button.press = 1
     else { pad.press = 1; button.press = .35 }
   }
-  return { group: phone, state, update, show, press, anchors, pad, keys, radius: R, screenMaterial, ringFront, textures: [full, ...Object.values(screens)] }
+  return { group: phone, state, update, press, anchors, pad, keys, radius: R, screenMaterial, ringFront, textures: [full, bare] }
 }
