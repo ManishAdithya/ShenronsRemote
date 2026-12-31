@@ -1,0 +1,6 @@
+﻿<resources>
+    <color name="bg">#0C0E10</color>
+    <style name="Theme.HomeRemote" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+    </style>
+</resources>

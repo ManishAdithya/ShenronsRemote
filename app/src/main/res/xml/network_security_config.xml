@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The TV only speaks plain HTTP. Android cannot express "private IP ranges" here, so LanGuard
+     enforces that every request goes to a private address, over the Wi-Fi network. -->
+<network-security-config><base-config cleartextTrafficPermitted="true" /></network-security-config>
