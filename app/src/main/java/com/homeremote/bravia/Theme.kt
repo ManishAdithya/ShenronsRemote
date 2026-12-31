@@ -8,11 +8,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 
-internal val night = Color(0xFF0C0E10)
-internal val obsidian = Color(0xFF191C20)
-internal val obsidianHigh = Color(0xFF22262B)
-internal val edge = Color(0xFF32363B)
-internal val emerald = Color(0xFF49E2AB)
+internal val night = Color(0xFF020706)
+internal val obsidian = Color(0xFF101B18)
+internal val obsidianHigh = Color(0xFF172522)
+internal val edge = Color(0xFF22362E)
+internal val emerald = Color(0xFF36EFA2)
 internal val jade = Color(0xFF13382D)
 internal val ivory = Color(0xFFF7F8FA)
 internal val soft = Color(0xFFAEB6BF)

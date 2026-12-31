@@ -70,3 +70,9 @@ Open in Android Studio with SDK 36 and JDK 21. On Windows run `gradlew.bat testD
 Optional emulator fixture with Node.js and free loopback port 80 — run `node tools/mock.cjs`, connect the emulator to `10.0.2.2` and use the printed simulated PIN. Add `--apps` to simulate YouTube support. The fixture is separate from the APK.
 
 Offline tests and emulator checks use simulated TV responses. Actual pairing, discovery, command acceptance, app availability and standby behavior still need confirmation on the physical TV and phone.
+
+## Jade Orbit website and app
+
+Version 2.2 plays the skippable intro once per install when Android animations are enabled. The native controls use Compose drawing and touch feedback. The site uses CSS 3D for the phone and interactive pad with layered dragon artwork. The pad is a preview only.
+
+Build the APK as above, then copy it to `site/ShenronsRemote-2.2.apk`. APKs are excluded from Git. Open `site/index.html` locally or run `node tools/site.cjs` and visit http://127.0.0.1:8772 for an hour. For a trusted home network, pass the computer's private IPv4 address as an argument. The server restricts requests to the same IPv4 /24. The site and Android app work independently. Use Pause motion or system reduced motion to stop automatic movement.

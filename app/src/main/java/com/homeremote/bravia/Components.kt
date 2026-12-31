@@ -1,4 +1,4 @@
-﻿package com.homeremote.bravia
+package com.homeremote.bravia
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -54,9 +54,21 @@ import kotlin.math.*
         }
     }
     val scale by animateFloatAsState(if (held && shrink) .94f else 1f, tween(90), label = "press")
-    val glow by animateColorAsState(if (held) emerald.copy(alpha = .24f) else emerald.copy(alpha = 0f), tween(90), label = "glow")
+    val glow by animateColorAsState(if (held) emerald.copy(alpha = .38f) else emerald.copy(alpha = 0f), tween(if (held) 45 else 280), label = "glow")
     Box(modifier.graphicsLayer { scaleX = scale; scaleY = scale }.clip(shape)
-        .then(if (fill != null) Modifier.background(fill) else Modifier).background(glow)
+        .then(if (fill != null) Modifier.background(fill) else Modifier).background(Brush.radialGradient(listOf(glow.copy(alpha=glow.alpha*.26f),glow)))
+        .drawWithContent {
+            drawContent()
+            if (!shrink && glow.alpha > 0f) {
+                val focus = when(key) {
+                    UP -> Offset(size.width/2,0f)
+                    DOWN -> Offset(size.width/2,size.height)
+                    LEFT -> Offset(0f,size.height/2)
+                    else -> Offset(size.width,size.height/2)
+                }
+                drawRect(Brush.radialGradient(listOf(Color.White.copy(alpha=glow.alpha*2f),Color.Transparent),focus,size.minDimension*.65f))
+            }
+        }
         .semantics { contentDescription = label }
         .clickable(source, indication = ripple(), enabled = enabled, role = Role.Button) {
             if (!repeated) r.press(key)
@@ -111,9 +123,7 @@ private class Wedge(private val key: TvKey, private val hub: Float) : Shape {
     val bezel = 8.dp
     val radius = diameter / 2 - bezel
     Box(Modifier.size(diameter), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(radius * 2).background(obsidianHigh, CircleShape)
-            .border(1.dp, edge, CircleShape))
-        Box(Modifier.size(radius * hub * 2).background(night, CircleShape))
+        OrbitRim(radius * 2,r.online)
         val long = radius * 1.41421f
         val deep = radius * (1 - hub * .7071f)
         @Composable fun wedge(key: TvKey, icon: ImageVector, label: String, place: Modifier) =
@@ -128,8 +138,9 @@ private class Wedge(private val key: TvKey, private val hub: Float) : Shape {
             Modifier.align(AbsoluteAlignment.CenterLeft).absoluteOffset(x = bezel).size(deep, long))
         wedge(RIGHT, Icons.Rounded.KeyboardArrowRight, "Right",
             Modifier.align(AbsoluteAlignment.CenterRight).absoluteOffset(x = -bezel).size(deep, long))
-        Key(r, OK, "OK", Modifier.size(radius * hub * 2 - 12.dp), CircleShape,
-            SolidColor(if (r.online) emerald else obsidianHigh), night) {
+        Box(Modifier.size(radius * 1.14f).background(Brush.radialGradient(0f to Color.Transparent,.61f to Color(0x3015ff99),1f to Color.Transparent), CircleShape))
+        Key(r, OK, "OK", Modifier.size(radius * hub * 2 - 12.dp).border(2.dp, Brush.verticalGradient(listOf(ivory,Color(0xff19825b),emerald)), CircleShape), CircleShape,
+            Brush.verticalGradient(listOf(Color(0xff31594b),Color(0xff08110f),Color(0xff076743))), ivory) {
             Text("OK", color = it, fontSize = 27.sp, fontWeight = FontWeight.Black, letterSpacing = (-.5).sp)
         }
     }
@@ -138,7 +149,7 @@ private class Wedge(private val key: TvKey, private val hub: Float) : Shape {
 /** Frequent keys in the thumb zone: a joined 4 x 2 block beside a tall volume rocker. */
 @Composable internal fun Deck(r: Remote, row: Dp) {
     if (r.saved?.platform == com.homeremote.bravia.tv.Platform.DLNA) {
-        Row(Modifier.fillMaxWidth().height(row).clip(RoundedCornerShape(16.dp)).background(obsidian)) {
+        Row(Modifier.fillMaxWidth().height(row).panel(16.dp).clip(RoundedCornerShape(16.dp)).background(glass)) {
             listOf(PREVIOUS to Icons.Rounded.SkipPrevious, PLAY to Icons.Rounded.PlayArrow,
                 PAUSE to Icons.Rounded.Pause, NEXT to Icons.Rounded.SkipNext).forEach { (key, icon) ->
                 Key(r, key, key.names.first(), Modifier.weight(1f).fillMaxHeight(), RoundedCornerShape(12.dp)) {
@@ -153,9 +164,9 @@ private class Wedge(private val key: TvKey, private val hub: Float) : Shape {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(gap)) {
             val muted = r.volume?.muted == true
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                val fill = SolidColor(obsidianHigh)
+                val fill = glass
                 @Composable fun key(key: TvKey, icon: ImageVector, label: String, ink: Color = ivory, back: Brush = fill) =
-                    Key(r, key, label, Modifier.weight(1f).fillMaxHeight(), RoundedCornerShape(16.dp), back, ink) {
+                    Key(r, key, label, Modifier.weight(1f).fillMaxHeight().panel(16.dp), RoundedCornerShape(16.dp), back, ink) {
                         KeyFace(icon, label, it)
                     }
                 key(BACK, Icons.Rounded.KeyboardReturn, "Back")
@@ -164,7 +175,7 @@ private class Wedge(private val key: TvKey, private val hub: Float) : Shape {
                 key(MUTE, if (muted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp, "Mute",
                     if (muted) red else ivory, if (muted) SolidColor(redDeep) else fill)
             }
-            Row(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(obsidian)) {
+            Row(Modifier.weight(1f).panel(16.dp).clip(RoundedCornerShape(16.dp)).background(glass)) {
                 @Composable fun key(key: TvKey, icon: ImageVector, label: String, main: Boolean = false) =
                     Key(r, key, label, Modifier.weight(1f).fillMaxHeight(), RoundedCornerShape(12.dp),
                         ink = if (main) ivory else soft) {
@@ -177,8 +188,8 @@ private class Wedge(private val key: TvKey, private val hub: Float) : Shape {
             }
         }
         val v = r.volume
-        Column(Modifier.width(70.dp).fillMaxHeight().clip(RoundedCornerShape(18.dp))
-            .background(obsidianHigh),
+        Column(Modifier.width(66.dp).fillMaxHeight().panel(18.dp).clip(RoundedCornerShape(18.dp))
+            .background(glass),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Key(r, VOLUME_UP, "Volume up", Modifier.weight(1f).fillMaxWidth(), RoundedCornerShape(18.dp)) {
                 Icon(Icons.Rounded.Add, null, Modifier.size(30.dp), it)
@@ -207,7 +218,7 @@ private class Wedge(private val key: TvKey, private val hub: Float) : Shape {
     ModalBottomSheet(onDismissRequest = close,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = allow),
         shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp), sheetMaxWidth = 520.dp,
-        containerColor = Color(0xFF16191C), contentColor = ivory, scrimColor = Color(0xB3000000),
+        containerColor = obsidian, contentColor = ivory, scrimColor = Color(0xB3000000),
         dragHandle = { Box(Modifier.padding(top = 12.dp, bottom = 16.dp).size(44.dp, 5.dp).background(edge, CircleShape)) }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {

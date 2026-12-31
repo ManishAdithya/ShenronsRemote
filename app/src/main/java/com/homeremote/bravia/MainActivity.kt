@@ -1,6 +1,8 @@
-﻿package com.homeremote.bravia
+package com.homeremote.bravia
 
 import android.os.Bundle
+import androidx.compose.animation.core.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.*
@@ -45,10 +47,23 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         setContent {
             ShenronTheme {
-                BoxWithConstraints(Modifier.fillMaxSize().background(night)
+                val prefs = remember { getSharedPreferences("appearance", MODE_PRIVATE) }
+                var intro by rememberSaveable { mutableStateOf(!prefs.getBoolean("jade",false) && android.animation.ValueAnimator.areAnimatorsEnabled()) }
+                BoxWithConstraints(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xff07130f),night,Color(0xff010403))))
                     .safeDrawingPadding().imePadding(), contentAlignment = Alignment.TopCenter) {
                     key(remote.setup) {
-                        if (remote.setup) Setup(remote, maxHeight) else Controls(remote, maxWidth, maxHeight)
+                        val enter = remember { Animatable(0f) }
+                        LaunchedEffect(Unit) { enter.animateTo(1f,tween(380,easing=LinearOutSlowInEasing)) }
+                        Box(Modifier.fillMaxSize().graphicsLayer {
+                            alpha = enter.value
+                            translationY = (1-enter.value)*32.dp.toPx()
+                        },contentAlignment=Alignment.TopCenter) {
+                            if (remote.setup) Setup(remote, this@BoxWithConstraints.maxHeight) else Controls(remote, this@BoxWithConstraints.maxWidth, this@BoxWithConstraints.maxHeight)
+                        }
+                    }
+                    if (intro) OrbitIntro {
+                        prefs.edit().putBoolean("jade",true).apply()
+                        intro=false
                     }
                 }
             }
@@ -70,7 +85,7 @@ class MainActivity : ComponentActivity() {
         Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Dragon(hero)
             Spacer(Modifier.width(12.dp))
-            Text("SHENRON", fontWeight = FontWeight.Bold, letterSpacing = 2.sp, fontSize = 15.sp)
+            Text("SHENRON’S REMOTE", fontWeight = FontWeight.Bold, letterSpacing = 2.sp, fontSize = 15.sp)
         }
         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Text(if (androidPin) "Enter TV code" else if (r.pinNeeded) "Enter TV PIN" else "Connect your TV", Modifier.semantics { heading() },
@@ -78,7 +93,7 @@ class MainActivity : ComponentActivity() {
             Text(if (r.pinNeeded) "Enter the code shown on the TV at ${r.address}."
                 else "Turn on the TV and connect your phone to the same Wi-Fi.", color = soft)
         }
-        if (!r.pinNeeded) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(obsidian)) {
+        if (!r.pinNeeded) Column(Modifier.fillMaxWidth().panel(26.dp).clip(RoundedCornerShape(26.dp)).background(glass)) {
             Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 8.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Nearby TVs", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 TextButton(r::discover, Modifier.heightIn(min = 48.dp), enabled = !r.scanning && !r.busy) {
@@ -294,7 +309,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        HorizontalDivider(color = edge)
+        HorizontalDivider(color = edge.copy(alpha=.52f))
         Sources(r, strip, { typing = true }, { help = true }, openCast)
     }
 
@@ -310,7 +325,7 @@ class MainActivity : ComponentActivity() {
         }
     } else {
         val used = 24.dp + 58.dp + 25.dp + strip + (if (message.isEmpty()) 0.dp else 82.dp) + row * 2 + 4.dp + 28.dp
-        val pad = minOf(height - used, width - side * 2, 326.dp).coerceAtLeast(208.dp)
+        val pad = minOf(height - used, width - side * 2, 360.dp).coerceAtLeast(208.dp)
         Column(Modifier.widthIn(max = 460.dp).fillMaxWidth().verticalScroll(rememberScrollState())
             .heightIn(min = height).padding(horizontal = side, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
@@ -351,9 +366,9 @@ class MainActivity : ComponentActivity() {
                 Text(r.saved?.name ?: "Shenron", style = MaterialTheme.typography.titleLarge,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).background(if (r.online) emerald else emerald, CircleShape))
+                    Box(Modifier.size(8.dp).background(if (r.online) emerald else soft, CircleShape))
                     Spacer(Modifier.width(7.dp))
-                    Text(r.status, color = if (r.online) emerald else emerald, style = MaterialTheme.typography.bodyMedium,
+                    Text(r.status, color = if (r.online) emerald else soft, style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
