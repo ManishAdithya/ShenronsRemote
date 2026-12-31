@@ -7,7 +7,10 @@
 <meta name="description" content="A free Android remote for compatible Sony, Samsung, LG, Philips, Android TV and Google TV models. No ads, account, subscription or trackers. Works over home Wi-Fi.">
 <link rel="icon" href="assets/logo.webp" type="image/webp">
 <link rel="preload" href="assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css"><script defer src="motion.js"></script>
+<link rel="stylesheet" href="style.css">
+<!-- Lay the page out for 3D from the first paint, so the still picture never shows before the entrance. Go back to pictures if 3D is not ready in 7 seconds. -->
+<script>(r=>{r.className='js live';setTimeout(()=>{if(!r.matches('.ready'))r.className=r.dataset.scene?'js':''},7000)})(document.documentElement)</script>
+<script defer src="motion.js" onerror="document.documentElement.className=''"></script>
 </head>
 <body>
 <a class="skip" href="#tools">Skip to content</a>

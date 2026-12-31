@@ -21,7 +21,7 @@ try {
   await page.setViewport({ width: w, height: h, isMobile: w < 700, hasTouch: w < 700 })
   if (process.env.REDUCE) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
   await page.goto(`http://127.0.0.1:${server.address().port}/#debug`)
-  await page.waitForSelector('html.live, html.flat', { timeout: 40000 })
+  await page.waitForSelector('html.ready, html.flat', { timeout: 40000 })
   const wait = ms => new Promise(r => setTimeout(r, ms))
   await wait(process.env.REDUCE || process.env.NOGPU ? 300 : 4600)
   for (const m of marks) {

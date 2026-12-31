@@ -1,5 +1,5 @@
-// node test.mjs [story|sizes|fallback]: drives the built page like a visitor and exits non-zero if anything is broken.
-// The three parts are independent, so they can run side by side.
+// node test.mjs [story|sizes|fallback|load]: drives the built page like a visitor and exits non-zero if anything is broken.
+// The four parts are independent, so they can run side by side.
 import puppeteer from 'puppeteer-core'
 import http from 'node:http'
 import { readFile } from 'node:fs/promises'
@@ -23,7 +23,7 @@ const open = async (browser, w, h, { reduce, noScript } = {}) => {
   if (reduce) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
   if (noScript) await page.setJavaScriptEnabled(false)
   await page.goto(base + '#debug')
-  if (!noScript) await page.waitForSelector('html.live, html.flat', { timeout: 40000 })
+  if (!noScript) await page.waitForSelector('html.ready, html.flat', { timeout: 40000 })
   return page
 }
 const goTo = (page, sel) => page.evaluate(s => scrollTo({ top: document.querySelector(s).getBoundingClientRect().top + scrollY + 2, behavior: 'instant' }), sel)
@@ -81,6 +81,37 @@ try {
   const phone = await open(gpu, 390, 844)
   await phone.click('.menu'); await wait(500); ok('phone menu opens', await phone.$eval('nav', n => getComputedStyle(n).visibility === 'visible'))
   await phone.click('nav a[href="#setup"]'); await wait(500); ok('phone menu closes', await phone.$eval('.menu', n => n.getAttribute('aria-expanded') === 'false')); await phone.close()
+  }
+  if (run('load')) {
+    // Watch every frame of a first visit: the still picture must not appear before the 3D entrance.
+    const visit = async (delay, ms) => {
+      const p = await gpu.newPage()
+      await p.setViewport({ width: 1440, height: 900 })
+      await p.setRequestInterception(true)
+      p.on('request', r => !r.url().includes('motion.js') ? r.continue() : delay < 0 ? r.abort() : setTimeout(() => r.continue(), delay))
+      await p.evaluateOnNewDocument(() => {
+        window.seen = []
+        const f = () => {
+          const img = document.querySelector('.poster'), c = document.querySelector('#stage')
+          if (img) seen.push([getComputedStyle(img).display !== 'none', +getComputedStyle(c).opacity, window.__q ? 1 : 0])
+          requestAnimationFrame(f)
+        }
+        requestAnimationFrame(f)
+      })
+      await p.goto(base + '#debug', { waitUntil: 'domcontentloaded' }).catch(() => {})
+      await wait(ms)
+      const out = await p.evaluate(() => {
+        let drops = 0; seen.forEach((s, i) => { if (i && s[1] < seen[i - 1][1] - .01) drops++ })
+        return { picture: seen.filter(s => s[0]).length, end: seen.at(-1), drops, mode: document.documentElement.className }
+      })
+      await p.close()
+      return out
+    }
+    const [fast, slow, late, none] = [await visit(0, 4000), await visit(2500, 6500), await visit(8000, 12000), await visit(-1, 1500)]
+    ok('normal load shows one entrance', !fast.picture && !fast.drops && fast.end[1] === 1, JSON.stringify(fast))
+    ok('slow load shows one entrance', !slow.picture && !slow.drops && slow.end[1] === 1, JSON.stringify(slow))
+    ok('very slow load shows the picture meanwhile', late.picture > 0 && !late.end[0] && late.end[1] === 1, JSON.stringify(late))
+    ok('missing script leaves the picture page', none.end[0] && none.mode === '', JSON.stringify(none))
   }
   if (run('fallback')) {
   const calm = await open(gpu, 1440, 900, { reduce: true })

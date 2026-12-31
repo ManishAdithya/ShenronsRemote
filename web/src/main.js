@@ -211,7 +211,7 @@ function flat(reason) {
   console.info('Showing the still version:', reason?.message || reason)
   cancelAnimationFrame(running)
   stage = null
-  root.classList.remove('live')
+  root.classList.remove('live', 'ready')
   root.classList.add('flat')
   for (const el of [...dial.children, ...pads.filter(Boolean), get('.hero .bar')]) el.removeAttribute('style')
   pause.hidden = true
@@ -228,12 +228,16 @@ async function boot() {
   const [remote, dragon, map, keyboard, cast, saved] = await Promise.all(['screens/remote', 'dragon', 'dragon-map', 'screens/keyboard', 'screens/cast', 'screens/saved'].map(n => load(`assets/${n}.webp`)))
   const made = createStage(canvas, { remote, dragon, map, keyboard, cast, saved }, { onDial })
   await made.ready
+  // The pictures are already up on a very slow connection: no second entrance, and no layout change under a reader.
+  const late = !root.classList.contains('live')
+  if (late && scrollY > 40) return flat('3D arrived late')
   stage = made
   if (location.hash === '#debug') window.__q = () => stage.quality()
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); flat('graphics context lost') })
-  measure(); sync()
-  if (scrollY > innerHeight * .3) { stage.view.intro = 1; stage.view.at = stage.view.want; stage.view.locals = [...stage.view.wantLocals] }
-  setStill(still)
   root.classList.add('live')
+  measure(); sync()
+  if (late || scrollY > innerHeight * .3) { stage.view.intro = 1; stage.view.at = stage.view.want; stage.view.locals = [...stage.view.wantLocals] }
+  setStill(still)
+  root.classList.add('ready')
 }
 boot().catch(flat)
