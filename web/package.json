@@ -1,0 +1,15 @@
+{
+  "name": "shenrons-remote-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node check.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/hanken-grotesk": "^5.2.0",
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^26.3.0",
+    "three": "^0.188.0"
+  }
+}

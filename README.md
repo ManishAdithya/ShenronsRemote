@@ -28,7 +28,7 @@ No ADB or developer settings are required. Original Cast-only Chromecast models 
 
 ## Install and pair on the OnePlus
 
-1. Copy **ShenronsRemote-2.1.apk** to the phone and open it in Files. If prompted, allow that file manager to install unknown apps. You can turn this permission back off after installation.
+1. Copy **ShenronsRemote-2.3.apk** to the phone and open it in Files. If prompted, allow that file manager to install unknown apps. You can turn this permission back off after installation.
 2. Turn the TV on. On Sony, leave Remote Device / Renderer enabled. Connect the phone to the same trusted home Wi-Fi as the TV. Guest isolation or a VPN may interfere.
 3. Open **Shenron's Remote** and tap the discovered TV. Alternatively choose a TV type and check the editable address (initially `192.168.1.5`) and tap **Connect**.
 4. If the TV displays a PIN, enter it in the app and tap **Pair phone**. Sony may recognize an existing registration without a new PIN. The PIN is never saved.
@@ -44,7 +44,7 @@ Tap **Cast** on the top row.
 
 ## Updating and typing
 
-Install ShenronsRemote-2.1.apk over the existing app and choose Update. Keep the old app installed so the existing pairing survives. The TV may still show the old registration name.
+Install ShenronsRemote-2.3.apk over the existing app and choose Update. Keep the old app installed so the existing pairing survives. The TV may still show the old registration name.
 
 Open YouTube Search until the English A–G keyboard appears. Clear the field and leave **A** highlighted. On the phone tap Keyboard in the top row → **YouTube grid**, enter a query such as **tamil songs**, then tap **Start typing**. Keep the phone open and avoid other remote presses. Check the result before pressing OK on Search.
 
@@ -73,6 +73,10 @@ Offline tests and emulator checks use simulated TV responses. Actual pairing, di
 
 ## Jade Orbit website and app
 
-Version 2.2 plays the skippable intro once per install when Android animations are enabled. The native controls use Compose drawing and touch feedback. The site uses CSS 3D for the phone and interactive pad with layered dragon artwork. The pad is a preview only.
+Version 2.3 plays a new launch animation once, for new installs and for updates. Tap or press Back to skip it. It stays off when Android animations are disabled, and later launches go straight to the remote. To show it again after a future update, raise `INTRO` in `MainActivity.kt`.
 
-Build the APK as above, then copy it to `site/ShenronsRemote-2.2.apk`. APKs are excluded from Git. Open `site/index.html` locally or run `node tools/site.cjs` and visit http://127.0.0.1:8772 for an hour. For a trusted home network, pass the computer's private IPv4 address as an argument. The server restricts requests to the same IPv4 /24. The site and Android app work independently. Use Pause motion or system reduced motion to stop automatic movement.
+The site is a static page in `site/` with a real-time WebGL scene. The dragon, phone and TV are geometry built in code, and the phone screens are captures of the app. The pad is a preview only. Reduced motion or Pause motion switches to still compositions. Browsers without hardware WebGL 2 get a rendered image and a flat pad.
+
+Build the APK as above, then copy it to `site/ShenronsRemote-2.3.apk`. APKs are excluded from Git. Run `node tools/site.cjs` and visit http://127.0.0.1:8772 for an hour. Opening `site/index.html` directly shows the still version, because browsers block WebGL textures from local files. For a trusted home network, pass the computer's private IPv4 address as an argument. The server restricts requests to the same IPv4 /24. The site and Android app work independently.
+
+The scene's source is in `web/`. After editing it run `npm ci` and `npm run build` there to regenerate `site/motion.js`. `site/index.html` and `site/style.css` are edited directly. `node check.mjs` renders the page in Chrome for visual checks. Deployment needs no build step.

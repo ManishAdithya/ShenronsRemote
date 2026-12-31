@@ -1,58 +1,87 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#010604">
-<title>Shenron’s Remote — A Wi-Fi TV remote for Android</title>
+<title>Shenron’s Remote: a Wi-Fi TV remote for Android</title>
 <meta name="description" content="Use your Android phone as a TV remote over home Wi-Fi. Check compatible TVs and download Shenron’s Remote. No account, ads or subscriptions.">
-<link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="style.css"><script defer src="motion.js"></script>
+<link rel="icon" href="assets/logo.webp" type="image/webp">
+<link rel="preload" href="assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css"><script defer src="motion.js"></script>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;height:0;width:0" aria-hidden="true"><symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-6-6 6 6 6-6M3 15v5q0 1 1 1h16q1 0 1-1v-5"/></symbol></svg>
-<header id="top">
-<a class="brand" href="#top"><img src="assets/logo.png" alt="">Shenron’s Remote</a>
-<nav id="nav"><a href="#features">Features</a><a href="#compatibility">Compatibility</a><a href="#setup">Setup</a></nav>
-<a class="icon" href="ShenronsRemote-2.2.apk" download aria-label="Download Android APK"><svg><use href="#download"/></svg></a>
-<button class="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span></span><span></span></button>
+<a class="skip" href="#features">Skip to content</a>
+<svg width="0" height="0" class="sprite" aria-hidden="true"><symbol id="download" viewBox="0 0 24 24"><path class="arrow" d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></symbol><symbol id="chevron" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol></svg>
+<div class="backdrop" aria-hidden="true"><canvas id="stage"></canvas><div class="veil"></div></div>
+<header>
+<a class="brand" href="#top"><img src="assets/logo.webp" width="54" height="54" alt=""><span>Shenron’s Remote</span></a>
+<nav id="nav" aria-label="Main"><a href="#features">Features</a><a href="#compatibility">Compatibility</a><a href="#setup">Setup</a></nav>
+<a class="icon" href="ShenronsRemote-2.3.apk" download aria-label="Download Android APK"><svg><use href="#download"/></svg></a>
+<button class="menu" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><span></span><span></span></button>
 </header>
 <main>
-<section class="hero" aria-labelledby="title">
-<div class="copy"><h1 id="title">Your TV.<br>One remote.</h1>
+<section class="hero" id="top" data-chapter aria-labelledby="title">
+<div class="copy">
+<h1 id="title"><span class="line"><b>Your TV.</b></span> <span class="line"><b>One remote.</b></span></h1>
 <p>Control your TV from your Android phone over Wi-Fi.</p>
-<a class="cta" href="ShenronsRemote-2.2.apk" download><svg><use href="#download"/></svg>Download APK</a>
-<small>Version 2.2 &nbsp; · &nbsp; Android 8 or later</small>
+<a class="cta" href="ShenronsRemote-2.3.apk" download><svg><use href="#download"/></svg>Download APK</a>
+<small>Version 2.3, for Android 8 or later</small>
 </div>
-<div class="stage" aria-hidden="true">
-<div class="aura"></div>
-<div class="coil"><img src="assets/dragon.png" alt=""><div class="shine"></div></div>
-<div class="rig"><div class="phone"><div class="face"><img src="assets/remote.png" alt=""><i></i></div></div></div>
-<div class="floor"></div>
-</div>
+<img class="poster" src="assets/poster.webp" width="1100" height="1100" alt="" loading="lazy">
 <div class="platforms"><a href="#compatibility">Sony BRAVIA</a><a href="#compatibility">Samsung</a><a href="#compatibility">LG webOS</a><a href="#compatibility">Android TV</a><a href="#compatibility">Google TV</a><a href="#compatibility">Philips</a></div>
 </section>
-<section class="feature section" id="features">
-<div class="demo">
-<div class="dial" role="group" aria-label="Preview the directional pad">
-<div class="base"></div><div class="ring"></div>
-<button aria-label="Up" data-key="Up">⌃</button><button aria-label="Right" data-key="Right">⌃</button><button aria-label="Down" data-key="Down">⌃</button><button aria-label="Left" data-key="Left">⌃</button><button data-key="OK">OK</button>
-</div>
-<output>Try the pad · Interactive preview</output>
-</div>
-<div class="details"><span class="tag">01 &nbsp; / &nbsp; Features</span><h2>Right under<br>your thumb.</h2>
+
+<section class="chapter pad" id="features" data-chapter aria-labelledby="thumb">
+<div class="pane">
+<div class="text reveal">
+<h2 id="thumb"><span class="line"><b>Right under</b></span> <span class="line"><b>your thumb.</b></span></h2>
 <p>Find your way with the directional pad. Hold an arrow to scroll, adjust the volume or pause a movie with a tap.</p>
-<p>Switch between saved TVs and type YouTube searches on supported layouts. Available buttons depend on your TV.</p>
-<strong>Local Wi-Fi &nbsp; · &nbsp; No ads &nbsp; · &nbsp; No subscription</strong></div>
+<p>Available buttons depend on your TV.</p>
+<div class="try"><strong>Tap the pad. Watch the TV.</strong><output>Preview only. It does not control a real TV.</output></div>
+</div>
+<div class="dial" role="group" aria-label="Preview the directional pad"><button data-key="Up" aria-label="Up"><svg><use href="#chevron"/></svg></button><button data-key="Left" aria-label="Left"><svg><use href="#chevron"/></svg></button><button data-key="OK"><span>OK</span></button><button data-key="Right" aria-label="Right"><svg><use href="#chevron"/></svg></button><button data-key="Down" aria-label="Down"><svg><use href="#chevron"/></svg></button></div>
+</div>
 </section>
-<section class="section split" id="compatibility"><div><span class="tag">02 &nbsp; / &nbsp; Compatibility</span><h2>Find your TV.</h2><p>Check the local control features on your model. Support varies by firmware. The non-Sony profiles are experimental.</p></div>
-<div class="list">
-<details open><summary>Sony BRAVIA</summary><p>Use models with Sony REST and IRCC-IP, including the KDL-50W900B. Enable remote control on the TV and pair with the on-screen PIN.</p></details>
-<details><summary>Android TV &amp; Google TV</summary><p>Requires Android TV Remote Service v2, including on compatible sticks and boxes. Enter the six-character code on the TV. Fire TV Stick, Roku and Cast-only Chromecast devices are unsupported.</p></details>
-<details><summary>Samsung</summary><p>For TVs that accept local remote connections on port 8001. Approve the phone on the TV. Models requiring port 8002 only are unsupported.</p></details>
-<details><summary>LG webOS</summary><p>Enable LG Connect Apps and approve the phone. Requires local SSAP on port 3000. Models requiring port 3001 only are unsupported.</p></details>
-<details><summary>Philips &amp; DLNA</summary><p>Some older Philips TVs support JointSpace v1. DLNA renderers support local media playback only, without remote navigation or volume control.</p></details>
-</div></section>
-<section class="section split" id="setup"><div><span class="tag">03 &nbsp; / &nbsp; Setup</span><h2>Get connected.</h2><a class="cta" href="ShenronsRemote-2.2.apk" download><svg><use href="#download"/></svg>Download APK</a></div>
-<ol><li><strong>Install on your Android phone</strong><p>Open the downloaded APK. If prompted, allow installation from this browser. You can turn that permission off again after installation.</p></li><li><strong>Join the same home Wi-Fi</strong><p>Turn on your TV. Open Shenron’s Remote and select your TV, or choose its type and enter its local IP address.</p></li><li><strong>Pair once</strong><p>Approve the request or enter the code shown on the TV. The app remembers your TV on this phone.</p></li></ol>
-</section></main>
-<footer><a class="brand" href="#top"><img loading="lazy" src="assets/logo.png" alt="">Shenron’s Remote</a><button id="motion">Pause motion</button><a href="#top">Back to top ↑</a></footer>
+
+<section class="chapter tools right" id="tools" data-chapter aria-labelledby="more">
+<div class="pane">
+<div class="text reveal">
+<h2 id="more" class="hidden">Type, cast and switch</h2>
+<ul>
+<li class="on"><h3>Type it.</h3><div><p>Write a YouTube search on your phone. The app enters it on the TV’s letter grid, one key at a time. Works with the English A–G layout.</p></div></li>
+<li><h3>Cast it.</h3><div><p>Play a photo, video or audio file from your phone, or open Android screen mirroring. Your TV must support the format.</p></div></li>
+<li><h3>Switch it.</h3><div><p>Keep up to ten recent TVs and move between them. Each one stays paired on this phone.</p></div></li>
+</ul>
+<p class="facts">No account. No ads. No subscription.<br>Commands stay on your home Wi-Fi.</p>
+</div>
+</div>
+</section>
+
+<section class="chapter flow right" id="compatibility" data-chapter aria-labelledby="find">
+<div class="text">
+<div class="reveal"><h2 id="find"><span class="line"><b>Find your TV.</b></span></h2><p>Check the local control features on your model. Support varies by firmware. The non-Sony profiles are experimental.</p></div>
+<div class="list reveal">
+<details open name="tv" data-tv="sony"><summary>Sony BRAVIA</summary><p>Use models with Sony REST and IRCC-IP, including the KDL-50W900B. Enable remote control on the TV and pair with the on-screen PIN.</p></details>
+<details name="tv" data-tv="android"><summary>Android TV &amp; Google TV</summary><p>Requires Android TV Remote Service v2, including on compatible sticks and boxes. Enter the six-character code on the TV. Fire TV Stick, Roku and Cast-only Chromecast devices are unsupported.</p></details>
+<details name="tv" data-tv="samsung"><summary>Samsung</summary><p>For TVs that accept local remote connections on port 8001. Approve the phone on the TV. Models requiring port 8002 only are unsupported.</p></details>
+<details name="tv" data-tv="lg"><summary>LG webOS</summary><p>Enable LG Connect Apps and approve the phone. Requires local SSAP on port 3000. Models requiring port 3001 only are unsupported.</p></details>
+<details name="tv" data-tv="dlna"><summary>Philips &amp; DLNA</summary><p>Some older Philips TVs support JointSpace v1. DLNA renderers support local media playback only, without remote navigation or volume control.</p></details>
+</div>
+</div>
+</section>
+
+<section class="chapter flow right" id="setup" data-chapter aria-labelledby="connect">
+<div class="text">
+<div class="reveal"><h2 id="connect"><span class="line"><b>Get connected.</b></span></h2></div>
+<ol>
+<li class="reveal"><h3>Install on your Android phone</h3><p>Open the downloaded APK. If prompted, allow installation from this browser. You can turn that permission off again after installation.</p></li>
+<li class="reveal"><h3>Join the same home Wi-Fi</h3><p>Turn on your TV. Open Shenron’s Remote and select your TV, or choose its type and enter its local IP address.</p></li>
+<li class="reveal"><h3>Pair once</h3><p>Approve the request or enter the code shown on the TV. The app remembers your TV on this phone.</p></li>
+</ol>
+<a class="cta reveal" href="ShenronsRemote-2.3.apk" download><svg><use href="#download"/></svg>Download APK</a>
+</div>
+</section>
+</main>
+<footer><a class="brand" href="#top"><img loading="lazy" src="assets/logo.webp" width="40" height="40" alt=""><span>Shenron’s Remote</span></a><button id="motion" aria-pressed="false">Pause motion</button><a href="#top">Back to top</a></footer>
+<div class="toast" role="status"></div>
 </body></html>

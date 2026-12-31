@@ -37,6 +37,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private val icons = Icons.Rounded
+/** Raise this to show the launch animation once more after an update. */
+private const val INTRO = 3
 
 class MainActivity : ComponentActivity() {
     private val remote by viewModels<Remote>()
@@ -48,7 +50,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             ShenronTheme {
                 val prefs = remember { getSharedPreferences("appearance", MODE_PRIVATE) }
-                var intro by rememberSaveable { mutableStateOf(!prefs.getBoolean("jade",false) && android.animation.ValueAnimator.areAnimatorsEnabled()) }
+                var intro by rememberSaveable { mutableStateOf(prefs.getInt("intro",0) < INTRO && android.animation.ValueAnimator.areAnimatorsEnabled()) }
                 BoxWithConstraints(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xff07130f),night,Color(0xff010403))))
                     .safeDrawingPadding().imePadding(), contentAlignment = Alignment.TopCenter) {
                     key(remote.setup) {
@@ -61,10 +63,10 @@ class MainActivity : ComponentActivity() {
                             if (remote.setup) Setup(remote, this@BoxWithConstraints.maxHeight) else Controls(remote, this@BoxWithConstraints.maxWidth, this@BoxWithConstraints.maxHeight)
                         }
                     }
-                    if (intro) OrbitIntro {
-                        prefs.edit().putBoolean("jade",true).apply()
-                        intro=false
-                    }
+                }
+                if (intro) OrbitIntro {
+                    prefs.edit().putInt("intro",INTRO).apply()
+                    intro=false
                 }
             }
         }
