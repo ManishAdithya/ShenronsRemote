@@ -92,7 +92,19 @@ output{color:#94aaa1;font-size:16px}
 .tools li.on h3{color:#fff}
 .tools li.on div{grid-template-rows:1fr;opacity:1}
 .tools li.on p{padding-top:.7em}
-.facts{border-top:1px solid var(--line);padding-top:1.2em}
+
+/* Why Shenron: the usual annoyances are struck out as each row arrives */
+.why{position:relative;margin-top:60svh;padding:16svh var(--edge) 14svh}
+.why:before{content:"";position:absolute;z-index:-1;inset:-30svh 0;background:linear-gradient(transparent,#010604f0 30svh calc(100% - 30svh),transparent)}
+.why table{width:100%;border-collapse:collapse;margin-top:clamp(36px,7vh,80px);text-align:left}
+.why th{padding:0 0 16px;font-size:17px;font-weight:600;color:#94aaa1}.why th+th{color:var(--mint)}
+.why th:first-child{width:44%}
+.why td{padding:clamp(18px,2.7vh,30px) 0;border-top:1px solid var(--line);vertical-align:baseline}
+.why td:first-child{padding-right:5vw}
+.why s{font-size:clamp(18px,1.6vw,26px);letter-spacing:-.02em;color:#b1c4bb;text-decoration:none;background:linear-gradient(var(--mint) 0 0) 0 56%/100% 2px no-repeat}
+.why strong{display:block;font-size:clamp(28px,3vw,52px);font-weight:750;letter-spacing:-.045em;line-height:1.05}
+.why td p{margin-top:.45em;max-width:34em}
+.note{margin-top:28px;font-size:16px}.note a{color:var(--mint);text-decoration:underline;text-underline-offset:4px}
 
 .list{margin-top:34px;border-top:1px solid var(--line)}
 details{border-bottom:1px solid var(--line);interpolate-size:allow-keywords}
@@ -118,6 +130,10 @@ ol h3{font-size:clamp(22px,1.75vw,29px);margin:.2em 0 .4em}
 .js .reveal:not(.in)>p,.js .reveal:not(.in) .try,.js li.reveal:not(.in),.js a.reveal:not(.in),.js .list.reveal:not(.in){opacity:0;transform:translateY(34px)}
 .js .reveal>p{transition-delay:.18s}.js .reveal .try{transition-delay:.3s}
 .js li.reveal:not(.in):after{transform:scaleY(0)}
+.js .why s{transition:background-size .8s var(--out) .45s}.js .why tr:not(.in) s{background-size:0 2px}
+.js .why td>*{transition:opacity .8s,transform 1s var(--out),background-size .8s var(--out) .45s}
+.js .why tr.reveal:not(.in) strong,.js .why tr.reveal:not(.in) p{opacity:0;transform:translateY(26px)}
+.js .why td strong{transition-delay:.3s}.js .why td p{transition-delay:.4s}
 .js a.reveal.in{transition:transform .5s var(--out),box-shadow .5s,opacity .9s}
 
 footer{position:relative;display:flex;align-items:center;gap:36px;padding:34px var(--edge);color:var(--fog);font-size:16px;background:linear-gradient(#01060400,#010604 60%)}
@@ -160,7 +176,9 @@ h1{font-size:clamp(50px,15vw,112px)}h2{font-size:clamp(44px,12.5vw,92px)}
 #features .reveal>p+p{margin-top:.2em}
 .try{margin-top:1em}output{font-size:15px}
 .tools ul{gap:10px}.tools h3{font-size:clamp(36px,10.5vw,76px)}.tools li p{font-size:17px;line-height:1.45}
-.facts{padding-top:.9em}
+.why{padding-block:12svh 8svh}
+.why thead th{font-size:15px}.why th:first-child{width:38%}.why td:first-child{padding-right:18px}
+.why s{font-size:16px;line-height:1.35}.why strong{font-size:25px}.why td p{font-size:16px;line-height:1.4}
 .flow{padding-block:58svh 8svh;margin-top:50svh;min-height:0}
 .flow .text:before{content:"";position:absolute;z-index:-1;inset:-110px calc(var(--edge)*-1) -10svh;background:linear-gradient(transparent,#010604ee 150px)}
 ol{gap:28px;margin:30px 0 34px}ol li{padding-left:62px}ol li:before{width:42px;height:42px}ol li:not(:last-child):after{left:20px;top:46px}
@@ -170,13 +188,13 @@ footer{flex-wrap:wrap;justify-content:space-between;gap:8px 20px}footer .brand{w
 .flat .chapter{padding-block:44px}.flat .pane{display:grid;gap:34px;padding:0}.flat .dial{width:min(76vw,360px)}
 }
 @media(max-height:640px) and (min-aspect-ratio:95/100){
-.text>p,.reveal>p,.tools li p{font-size:16px;margin-top:.7em}.platforms{bottom:10px}.hero{padding-block:76px 50px}.copy p{margin:.7em 0;font-size:17px}.facts{display:none}
+.text>p,.reveal>p,.tools li p{font-size:16px;margin-top:.7em}.platforms{bottom:10px}.hero{padding-block:76px 50px}.copy p{margin:.7em 0;font-size:17px}
 }
 @media(prefers-reduced-motion:reduce){
 :root{scroll-behavior:auto}
 *,:before,:after{animation:none!important}
 *:not(#stage),:before,:after,details::details-content{transition:none!important}
-.js .reveal .line b,.js .reveal>p,.js .reveal .try,.js .reveal{transform:none!important;opacity:1!important}
+.js .reveal .line b,.js .reveal>p,.js .reveal .try,.js .reveal,.js .why td>*{transform:none!important;opacity:1!important}.js .why tr s{background-size:100% 2px!important}
 }
 .still{scroll-behavior:auto}
 @media print{.backdrop{display:none}}

@@ -39,7 +39,7 @@ root.classList.add('js')
 // --- Scroll story ------------------------------------------------------------
 let stage = null, still = reduce.matches, spots = [], running = 0, last = 0
 const steps = all('.tools li')
-const tools = get('#tools')
+const why = get('#why')
 
 function measure() {
   const y = scrollY, h = innerHeight
@@ -62,8 +62,10 @@ function story() {
   steps.forEach((li, i) => { li.classList.toggle('on', i === step); li.style.setProperty('--fill', clamp(q - i)) })
   header.classList.toggle('stuck', y > 40)
   const near = Math.round(at)
+  const box = why.getBoundingClientRect(), half = innerHeight / 2
+  const section = box.top < half && box.bottom > half ? 'why' : chapters[near].id
   for (const a of nav.querySelectorAll('a')) {
-    if (a.hash === '#' + chapters[near].id) a.setAttribute('aria-current', 'true')
+    if (a.hash === '#' + section) a.setAttribute('aria-current', 'true')
     else a.removeAttribute('aria-current')
   }
   root.style.setProperty('--veil', clamp(at < 2 ? 1 - Math.max(0, at - 1) * 2 : 0))

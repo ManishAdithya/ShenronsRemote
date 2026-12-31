@@ -1,5 +1,5 @@
 // node check.mjs <out-prefix> <w>x<h> <mark>... renders the real page in headless Chrome and reports errors and frame rate.
-// Marks: 2+.5 (chapter plus screens of scroll), t1500 (wait), click:<selector>, key:<key>.
+// Marks: 2+.5 (chapter plus screens of scroll), t1500 (wait), click:<selector>, #id (jump to it), key:<key>.
 // Set REDUCE=1 for reduced motion or NOGPU=1 for the still fallback. URL=<address> tests a running server.
 import puppeteer from 'puppeteer-core'
 import http from 'node:http'
@@ -29,6 +29,7 @@ console.log('ready', Date.now() - t0, await page.evaluate(() => document.documen
 for (const m of marks) {
   if (m[0] === 't') await new Promise(r => setTimeout(r, +m.slice(1)))
   else if (m.startsWith('key:')) { await page.keyboard.press(m.slice(4)); await new Promise(r => setTimeout(r, 900)); console.log(m, await page.evaluate(() => document.querySelector('output').textContent + ' | focus ' + (document.activeElement.dataset?.key || document.activeElement.tagName) + ' | ' + JSON.stringify(window.__q?.()?.tv) + ' y ' + Math.round(scrollY))) }
+  else if (m[0] === '#') { await page.evaluate(h => document.querySelector(h).scrollIntoView({ behavior: 'instant' }), m); await new Promise(r => setTimeout(r, 2600)) }
   else if (m.startsWith('click:')) { await page.click(m.slice(6)); await new Promise(r => setTimeout(r, 500)) }
   else {
     const [i, f = 0] = m.split('+').map(Number)
