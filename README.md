@@ -75,7 +75,7 @@ Offline tests and emulator checks use simulated TV responses. Actual pairing, di
 
 Version 2.3 plays a new launch animation once, for new installs and for updates. Tap or press Back to skip it. It stays off when Android animations are disabled, and later launches go straight to the remote. To show it again after a future update, raise `INTRO` in `MainActivity.kt`.
 
-The site is a static page in `site/` with a real-time WebGL scene. The dragon, phone and TV are geometry built in code, and the phone screens are captures of the app. The pad is a preview only. Reduced motion or Pause motion switches to still compositions. Browsers without hardware WebGL 2 get a rendered image and a flat pad.
+The site is a static page in `site/` with a real-time WebGL scene. The phone and TV are geometry built in code, and the phone screens are captures of the app. The dragon is the Jade Orbit artwork with a depth map, baked by `web/dragon-map.py` from `site/assets/dragon.png` in commit 714414d. The pad is a preview only. Reduced motion or Pause motion switches to still compositions. Browsers without hardware WebGL 2 get a rendered image and a flat pad.
 
 Build the APK as above, then copy it to `site/ShenronsRemote-2.3.apk`. APKs are excluded from Git. Run `node tools/site.cjs` and visit http://127.0.0.1:8772 for an hour. Opening `site/index.html` directly shows the still version, because browsers block WebGL textures from local files. For a trusted home network, pass the computer's private IPv4 address as an argument. The server restricts requests to the same IPv4 /24. The site and Android app work independently.
 

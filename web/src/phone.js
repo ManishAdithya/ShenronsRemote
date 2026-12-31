@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { jade } from './glass.js'
+import { crisp, jade } from './glass.js'
 
 // Screen space matches the 1080 x 2400 captures of the app.
 const SH = 3.1, SW = SH * 1080 / 2400, K = SH / 2400
@@ -31,12 +31,12 @@ function withoutControls(image) {
   return c
 }
 
-export function createPhone(images) {
+export function createPhone(images, anisotropy = 8) {
   const phone = new THREE.Group()
   const texture = source => {
     const t = new THREE.Texture(source)
     t.colorSpace = THREE.SRGBColorSpace
-    t.anisotropy = 8
+    t.anisotropy = anisotropy
     t.needsUpdate = true
     return t
   }
@@ -55,10 +55,10 @@ export function createPhone(images) {
   front.position.z = .0015
   phone.add(front)
 
-  const screenMaterial = new THREE.MeshPhysicalMaterial({
+  const screenMaterial = crisp(new THREE.MeshPhysicalMaterial({
     color: '#000000', roughness: .5, specularIntensity: .22, clearcoat: .22, clearcoatRoughness: .05, envMapIntensity: .3,
     emissive: '#ffffff', emissiveMap: screens.remote, emissiveIntensity: 1,
-  })
+  }))
   const screen = new THREE.Mesh(screenUv(new THREE.ShapeGeometry(rounded(SW, SH, .162), 28)), screenMaterial)
   screen.position.z = .003
   phone.add(screen)
@@ -110,10 +110,10 @@ export function createPhone(images) {
   const pieces = []
   function piece(shape, depth, lift, delay, tilt = 0) {
     const g = screenUv(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: .004, bevelThickness: .004, bevelSegments: 3, curveSegments: 40 }))
-    const face = new THREE.MeshPhysicalMaterial({
+    const face = crisp(new THREE.MeshPhysicalMaterial({
       color: '#000000', roughness: .5, specularIntensity: .22, clearcoat: .25, clearcoatRoughness: .06, envMapIntensity: .3,
       emissive: '#ffffff', emissiveMap: full, emissiveIntensity: 1,
-    })
+    }))
     const mesh = new THREE.Mesh(g, [face, rimMaterial])
     mesh.position.z = .006 - depth - .004
     const holder = new THREE.Group()

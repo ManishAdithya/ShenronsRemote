@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { crisp } from './glass.js'
 
 const W = 1280, H = 720
 const font = (size, weight = 600) => `${weight} ${size}px "Hanken Grotesk", Arial, sans-serif`
@@ -21,12 +22,13 @@ export function createTv(maxAnisotropy = 8) {
     group.add(foot)
   }
   const canvas = document.createElement('canvas')
-  canvas.width = W; canvas.height = H
+  canvas.width = W * 1.5; canvas.height = H * 1.5
   const g = canvas.getContext('2d')
+  g.scale(1.5, 1.5)
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = maxAnisotropy
-  const material = new THREE.MeshBasicMaterial({ map: texture })
+  const material = crisp(new THREE.MeshBasicMaterial({ map: texture }))
   const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material)
   panel.position.z = -.003
   group.add(panel)

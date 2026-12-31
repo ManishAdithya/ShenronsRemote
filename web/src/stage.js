@@ -19,28 +19,28 @@ const outCubic = t => 1 - Math.pow(1 - clamp(t), 3)
 // One art-directed composition per chapter. `n` overrides it on narrow screens.
 const poses = [
   { // Your TV. One remote.
-    cam: [0, .2, 9.6], look: [0, .08, 0], fov: 30.5, shift: [.2, -.015], phone: [.12, .03, 0], rot: [-.05, -.36, -.17],
-    explode: 0, tv: 0, tvY: -5.5, dragon: 'coil', glow: 1, pool: [0, 0],
+    cam: [0, .2, 9.6], look: [0, .08, 0], fov: 30.5, shift: [.232, -.015], phone: [.12, .03, 0], rot: [-.05, -.36, -.17],
+    explode: 0, tv: 0, tvY: -5.5, glow: 1, pool: [0, 0],
     n: { fov: 47, shift: [-.01, -.195], cam: [0, .3, 9.6] },
   },
   { // Right under your thumb.
     cam: [-3.1, 1.75, 8.3], look: [.1, .55, -2.6], fov: 37, shift: [.21, -.02], phone: [.15, .12, 1.3], rot: [-.62, -.5, -.1],
-    explode: 1, tv: 1, tvY: .75, dragon: 'signal', glow: .6, pool: [.3, 1],
+    explode: 1, tv: 1, tvY: .75, glow: .6, pool: [.3, 1],
     n: { cam: [-1.9, 2.2, 10.4], look: [.05, .55, -2.6], fov: 48, shift: [0, .165], phone: [.1, -.15, 1.9], rot: [-.66, -.3, -.06] },
   },
   { // Type it. Cast it. Switch it.
-    cam: [.6, .1, 8.8], look: [0, .06, 0], fov: 32, shift: [-.19, -.02], phone: [0, .02, .3], rot: [0, .3, .04],
-    explode: 0, tv: 0, tvY: -5.5, dragon: 'orbit', glow: .8, pool: [0, .2],
+    cam: [.6, .1, 8.8], look: [0, .06, 0], fov: 32, shift: [-.23, -.02], phone: [0, .02, .3], rot: [0, .3, .04],
+    explode: 0, tv: 0, tvY: -5.5, glow: .8, pool: [0, .2],
     n: { fov: 44, shift: [0, .17] },
   },
   { // Find your TV.
     cam: [1.9, 1, 4.4], look: [-.1, 1.5, -8], fov: 35, shift: [-.23, -.01], phone: [-6, -3, 2], rot: [0, 1.2, .3],
-    explode: 0, tv: 1, tvY: .75, dragon: 'drape', glow: .55, pool: [0, -7],
+    explode: 0, tv: 1, tvY: .75, glow: .55, pool: [0, -7],
     n: { cam: [1.1, 1.3, 7.4], fov: 42, shift: [0, .2] },
   },
   { // Get connected.
     cam: [-.8, .75, 8.2], look: [-.2, .4, 0], fov: 34, shift: [-.235, -.01], phone: [.55, -.05, -.3], rot: [-.03, -.42, -.1],
-    explode: 0, tv: .8, tvY: .75, dragon: 'home', glow: 1, pool: [0, .3],
+    explode: 0, tv: .8, tvY: .75, glow: 1, pool: [0, .3],
     n: { fov: 49, shift: [0, .215], cam: [-.6, .8, 9] },
   },
 ]
@@ -52,8 +52,7 @@ const Grade = {
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main(){
       vec2 c = vUv - .5; float r = dot(c, c);
-      vec2 s = c * r * .009;
-      vec3 col = vec3(texture2D(tDiffuse, vUv + s).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - s).b);
+      vec3 col = texture2D(tDiffuse, vUv).rgb;
       col *= 1. - smoothstep(.12, .75, r) * .75;
       col += vec3(.1, 1., .5) * uFlash * exp(-r * 9.) * .07;
       col += (h(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * .0045;
@@ -79,9 +78,9 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
   scene.add(key, rim)
 
   const camera = new THREE.PerspectiveCamera(30, 1, .8, 70)
-  const dragon = createDragon()
-  const phone = createPhone(images)
-  const tv = createTv(small ? 4 : 8)
+  const dragon = createDragon(images.dragon, images.map)
+  const phone = createPhone(images, renderer.capabilities.getMaxAnisotropy())
+  const tv = createTv(renderer.capabilities.getMaxAnisotropy())
   tv.group.position.set(0, .75, -8)
   const floor = createFloor(!small, [768, 432])
   const motes = createMotes(small ? 90 : 210)
@@ -89,7 +88,10 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
   // The mirror is drawn before the multisampled pass, never nested inside it.
   const reflect = small ? null : floor.onBeforeRender
   floor.onBeforeRender = () => {}
+  let odd = false
   function mirror() {
+    odd = !odd
+    if (odd && !view.calm) return // reflections refresh every other frame
     if (!reflect || !floor.material.uniforms.uMirror.value) return
     motes.visible = false
     reflect.call(floor, renderer, scene, camera)
@@ -105,7 +107,10 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
   composer.addPass(grade)
   composer.addPass(new OutputPass())
 
-  let width = 1, height = 1, narrow = false, ratio = small ? Math.min(devicePixelRatio, 1.7) : Math.min(Math.max(devicePixelRatio, 1.35), 1.6)
+  // Never render below the display's own resolution (up to 1.5x): text on the screens must stay crisp.
+  const sharpest = () => small ? Math.min(devicePixelRatio, 2) : Math.min(Math.max(devicePixelRatio, 1.5), 2)
+  const softest = () => Math.max(1, Math.min(devicePixelRatio, 1.5))
+  let width = 1, height = 1, narrow = false, ratio = sharpest()
   function resize() {
     width = canvas.clientWidth || innerWidth
     height = canvas.clientHeight || innerHeight
@@ -114,7 +119,7 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
     renderer.setSize(width, height, false)
     composer.setPixelRatio(ratio)
     composer.setSize(width, height)
-    bloom.resolution.set(width / 2, height / 2)
+    bloom.setSize(width, height)
     motes.material.uniforms.uSize.value = height * ratio / 420
   }
 
@@ -127,7 +132,6 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
   function blend(k) {
     const i = Math.min(poses.length - 2, Math.floor(view.at)), t = smooth(view.at - i)
     const a = pick(i, k), b = pick(i + 1, k)
-    if (k === 'dragon') return dragon.marks[a] + (dragon.marks[b] - dragon.marks[a]) * t
     return Array.isArray(a) ? a.map((v, j) => v + (b[j] - v) * t) : a + (b - a) * t
   }
 
@@ -177,9 +181,7 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
     tv.group.position.y = blend('tvY')
     tv.update(dt, view.calm)
 
-    const flightIn = outQuint(intro) * .88 + outCubic(intro) * .12
-    const distance = view.at === 0 || intro < 1 ? dragon.marks.start + (blend('dragon') - dragon.marks.start) * flightIn : blend('dragon')
-    dragon.update(distance + (view.calm ? 0 : Math.sin(time * .35) * .16), time, view.calm ? 1 : 0, { x: view.px, y: view.py })
+    dragon.update({ at: view.at, intro, calm: view.calm, narrow, x: view.px, y: view.py })
 
     const u = floor.material.uniforms
     u.uGlow.value = blend('glow') * smooth(intro * 2.2)
@@ -209,21 +211,22 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
     onDial(list)
   }
 
-  // Lower the resolution, then the mirror, if the device cannot keep up.
-  let samples = -12, spent = 0
-  let last = 0
+  // If the device cannot keep up, lower the supersampling, then drop the mirror,
+  // then try once to win the resolution back when things have calmed down.
+  let samples = -45, spent = 0, last = 0, good = 0, retried = false
   function govern(dt) {
     if (dt > .2) return
     if (samples++ < 0) return
     spent += dt
-    if (spent < .7) return
+    if (spent < 1) return
     const mean = spent / samples
     last = mean
     samples = spent = 0
-    if (mean > .022 && ratio > .8) { ratio = Math.max(.8, ratio * clamp(Math.sqrt(.0165 / mean), .6, .92)); resize() }
-    else if (mean > .03 && floor.material.uniforms.uMirror.value) {
-      floor.material.uniforms.uMirror.value = 0
-    }
+    const mirrored = floor.material.uniforms.uMirror
+    good = mean < .0185 ? good + 1 : 0
+    if (mean > .024 && ratio > softest()) { ratio = Math.max(softest(), ratio * clamp(Math.sqrt(.0165 / mean), .7, .92)); resize(); samples = -10 }
+    else if (mean > .03 && mirrored.value) mirrored.value = 0
+    else if (good > 5 && ratio < sharpest() && !retried) { retried = true; ratio = sharpest(); resize(); samples = -10 }
   }
 
   function frame(dt) {
