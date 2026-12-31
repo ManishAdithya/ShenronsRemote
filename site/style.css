@@ -145,6 +145,7 @@ footer>:not(.brand){padding:10px 0}footer>:not(.brand):hover{color:var(--mint)}
 .flat .veil,.flat #stage{display:none}
 .flat .poster{display:block;position:absolute;right:calc(var(--edge)*.3);top:50%;translate:0 -50%;width:min(52vw,96vh);height:auto;z-index:-1;mask-image:radial-gradient(closest-side,#000 72%,transparent)}
 .flat .chapter{margin-top:0;height:auto;min-height:0;padding-block:12vh}
+.flat #tools,.flat #features{height:auto;margin-top:0}
 .flat .pane{position:relative;height:auto;gap:8vw}
 .flat .right .text{margin:0}.flat .text{width:min(100%,680px)}
 .flat .tools li div{grid-template-rows:1fr;opacity:1}.flat .tools h3{color:#fff}.flat .tools li p{padding-top:.7em}
