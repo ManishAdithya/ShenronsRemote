@@ -212,6 +212,12 @@ export function createTv(maxAnisotropy = 8, { stand = 'pedestal', detail = 1.5, 
     g.font = font(170, 750)
     g.fillStyle = state.entry ? '#5dffb4' : '#fff'; g.fillText(text, 78, 200)
   }
+  // Scrolling types 104, tunes it, then steps up one.
+  function flip(d) {
+    show('live')
+    const [channel, entry] = d < .16 ? [12, ''] : d < .28 ? [12, '1'] : d < .4 ? [12, '10'] : d < .54 ? [12, '104'] : d < .8 ? [104, ''] : [105, '']
+    if (state.channel !== channel || state.entry !== entry) { Object.assign(state, { channel, entry }); dirty = true }
+  }
   function choose(title, brand, rows, selected) {
     wallpaper()
     g.fillStyle = 'rgba(1,8,6,.72)'; g.fillRect(0, 0, W, H)
@@ -298,5 +304,5 @@ export function createTv(maxAnisotropy = 8, { stand = 'pedestal', detail = 1.5, 
     led.material.color.set(state.on > .4 ? '#41efa6' : '#b3372b')
   }
   document.fonts?.ready.then(() => { dirty = true })
-  return { group, state, show, type, key, tune, update, redraw: () => { dirty = true }, flash: () => { flash = 1 } }
+  return { group, state, show, type, key, tune, flip, update, redraw: () => { dirty = true }, flash: () => { flash = 1 } }
 }

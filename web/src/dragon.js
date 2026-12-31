@@ -12,12 +12,12 @@ const ease = t => { t = clamp(t); return t * t * (3 - 2 * t) }
 const behind = { p: [.1, .5, -5], size: 7.5, relief: .5, turn: -.03, tv: 1, dim: .8, n: { size: 7.3 } }
 const routes = { home: [
   { p: [-.42, .1, 0], size: 4.6, relief: 1, turn: 0, dim: 1, n: { size: 4.3, p: [-.42, .1, 0] } }, // hero
-  behind, behind, { ...behind, dim: .6 }, behind, // type, cast, switch, try it
+  behind, behind, { ...behind, dim: .6 }, behind, behind, // type, cast, switch, try it, channels
   { p: [0, .7, -6.5], size: 11.5, relief: .5, turn: .05, tv: 1, dim: .035 }, // why
   behind, behind, // compatibility, setup
   { p: [-.42, .1, 0], size: 4.6, relief: 1, turn: 0, dim: 1, n: { size: 4.3 } }, // download
 ] }
-routes.channels = [routes.home[0], behind, behind, behind, routes.home[8]] // hero, keypad, set-top box, steps, download
+routes.channels = [routes.home[0], behind, behind, behind, routes.home[9]] // hero, keypad, set-top box, steps, download
 const mix = (a, b, t) => a + (b - a) * t
 
 const vertex = /* glsl */`

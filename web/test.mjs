@@ -44,12 +44,16 @@ try {
   ok('three download links, all v2.4', links.length === 3 && links.every(l => l === 'ShenronsRemote-2.4.apk'))
   const apk = await page.evaluate(async () => { const r = await fetch('ShenronsRemote-2.4.apk'); const b = new Uint8Array(await r.arrayBuffer()); return [r.status, b.length, String.fromCharCode(b[0], b[1])] })
   ok('download is a real APK', apk[0] === 200 && apk[1] > 2e6 && apk[2] === 'PK', apk.join(' '))
-  for (const id of ['tools', 'why', 'compatibility', 'setup']) {
+  for (const id of ['tools', 'channels', 'why', 'compatibility', 'setup']) {
     await page.click(`nav a[href="#${id}"]`)
     await page.waitForFunction(i => Math.abs(document.getElementById(i).getBoundingClientRect().top) < 4, { timeout: 6000 }, id).catch(() => {})
     await wait(250)
     ok('menu link ' + id, await page.evaluate(i => Math.abs(document.getElementById(i).getBoundingClientRect().top) < 4 && document.querySelector('nav [aria-current]')?.hash === '#' + i, id))
   }
+  const flow = await page.evaluate(() => [...document.querySelectorAll('nav a')].map(a => document.querySelector(a.hash).getBoundingClientRect().top))
+  ok('menu order matches the page', flow.every((t, i) => !i || t > flow[i - 1]))
+  await page.evaluate(() => { const e = document.querySelector('#channels'); scrollTo({ top: e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * .65, behavior: 'instant' }) }); await wait(2200)
+  ok('Channels scene tunes 104', (await tv(page)).mode === 'live' && (await tv(page)).channel === 104)
   await goTo(page, '#try'); await wait(2200)
   const before = await tv(page)
   const over = await page.evaluate(() => { const b = document.querySelector('[data-key=Right]').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('button')?.dataset.key })
@@ -127,7 +131,7 @@ try {
   for (const [w, h] of [[360, 740], [390, 844], [768, 1024], [1024, 768], [1280, 640], [1920, 1080]]) {
     const p = await open(gpu, w, h)
     let wide = 0
-    for (const s of ['#top', '#tools', '#switch', '#try', '#why', '#compatibility', '#setup', '#download-app']) { await goTo(p, s); await wait(160); wide = Math.max(wide, await p.evaluate(w => document.documentElement.scrollWidth - w, w)) }
+    for (const s of ['#top', '#tools', '#switch', '#try', '#channels', '#why', '#compatibility', '#setup', '#download-app']) { await goTo(p, s); await wait(160); wide = Math.max(wide, await p.evaluate(w => document.documentElement.scrollWidth - w, w)) }
     ok(`${w}x${h} no sideways scroll`, wide <= 0 && !p.errors.length, wide + ' ' + p.errors.join('; '))
     await p.close()
   }
@@ -169,7 +173,7 @@ try {
   if (run('fallback')) {
   const calm = await open(gpu, 1440, 900, { reduce: true })
   const missing = new Set()
-  for (const s of ['#tools', '#cast', '#switch', '#try', '#why', '#compatibility', '#setup', '#download-app']) { await goTo(calm, s); await wait(300); (await hidden(calm)).forEach(t => missing.add(t)) }
+  for (const s of ['#tools', '#cast', '#switch', '#try', '#channels', '#why', '#compatibility', '#setup', '#download-app']) { await goTo(calm, s); await wait(300); (await hidden(calm)).forEach(t => missing.add(t)) }
   ok('reduced motion hides nothing', !missing.size, [...missing].join(' | ')); await calm.close()
   const flat = await open(plain, 1440, 900)
   ok('no-3D version loads', await flat.evaluate(() => document.documentElement.classList.contains('flat')))

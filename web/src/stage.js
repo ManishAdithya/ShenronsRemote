@@ -35,6 +35,8 @@ const home = [
     n: { ...tall, phone: [.78, -.2, 2.3], rot: [-.1, -.28, .05] } },
   { ...show, cam: [.4, 1.5, 9.8], phone: [2.85, .42, .9], rot: [-.5, -.42, -.05], explode: 1, shift: [-.05, -.145], pool: [1.6, .6], // Right under your thumb.
     n: { ...tall, cam: [0, 3, 11.4], phone: [.1, -.15, 2.6], rot: [-.62, -.2, -.04] } },
+  { ...show, cam: [0, 1.1, 10.4], phone: [2.9, .2, 1.5], rot: [-.06, -.36, .04], screen: 'channels', // Change the channel.
+    n: { ...tall, phone: [.78, -.2, 2.3], rot: [-.1, -.28, .05] } },
   { // A remote app without the catch.
     cam: [0, .2, 10.4], look: [0, 0, 0], fov: 28, shift: [0, -.02], phone: [0, 0, 0], rot: [-.02, .3, 0],
     explode: 0, tv: 0, tvY: -5.5, glow: .5, pool: [0, 0], row: 0, screen: 'remote', n: { fov: 38 },
@@ -53,14 +55,14 @@ const channels = [
   { ...home[0], screen: 'channels', cam: [0, .1, 12.4], shift: [0, -.12], n: { fov: 40, shift: [0, -.03] } }, // Change the channel.
   { ...show, cam: [0, 1, 10], phone: [2.62, .56, 2.6], rot: [-.1, -.32, .03], shift: [-.03, -.16], screen: 'channels', // Press a number.
     n: { ...tall, phone: [.44, 1.2, 6.25], rot: [-.2, -.12, .02] } },
-  { ...home[6], screen: 'channels' }, // Got a set-top box?
-  { ...home[7], screen: 'channels' }, // Pass the keys on.
-  { ...home[8], screen: 'channels', cam: [0, .1, 12.4], shift: [0, -.12], n: { fov: 40, shift: [0, -.03] } },
+  { ...home[7], screen: 'channels' }, // Got a set-top box?
+  { ...home[8], screen: 'channels' }, // Pass the keys on.
+  { ...home[9], screen: 'channels', cam: [0, .1, 12.4], shift: [0, -.12], n: { fov: 40, shift: [0, -.03] } },
 ]
 // Where each page's special scenes are. A scene the page does not have sits far off the route.
-const none = { type: -9, cast: -9, swap: -9, pad: -9, why: -9, picker: -9, setup: -9, steps: -9, keypad: -9, cec: -9 }
+const none = { type: -9, cast: -9, swap: -9, pad: -9, why: -9, picker: -9, setup: -9, steps: -9, keypad: -9, cec: -9, flip: -9 }
 export const routes = {
-  home: { poses: home, at: { ...none, type: 1, cast: 2, swap: 3, pad: 4, why: 5, picker: 6, setup: 7, steps: 7 }, pick: 'sony' },
+  home: { poses: home, at: { ...none, type: 1, cast: 2, swap: 3, pad: 4, flip: 5, why: 6, picker: 7, setup: 8, steps: 8 }, pick: 'sony' },
   channels: { poses: channels, at: { ...none, keypad: 1, picker: 2, cec: 3, steps: 3 }, pick: 'live' },
 }
 const rooms = [ // The names shown in the app's own Saved TVs screen
@@ -216,6 +218,7 @@ export function createStage(canvas, images, { onDial = () => {}, page = 'home' }
     else if (near === AT.setup) tv.show(during(AT.setup) < .34 && !view.calm ? 'off' : during(AT.setup) < .67 && !view.calm ? 'sony' : 'ready')
     else if (near === AT.pad) { if (view.shown !== near) tv.show('home') }
     else if (near === AT.picker) { if (view.shown !== near) tv.show(view.brand || firstPick) }
+    else if (near === AT.flip) tv.flip(view.calm ? .6 : during(AT.flip))
     else if (near === AT.keypad) { if (view.shown !== near) tv.show('live') }
     else if (near === AT.cec) tv.show(view.calm || during(AT.cec) >= .67 ? 'cec' : during(AT.cec) < .34 ? 'boxmenu' : 'tuningkeys')
     view.shown = near

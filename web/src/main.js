@@ -231,7 +231,7 @@ async function boot() {
   const probe = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true })
   if (!probe) return flat('no hardware WebGL 2')
   probe.getExtension('WEBGL_lose_context')?.loseContext()
-  const names = ['remote', ...(page === 'channels' ? ['channels'] : ['keyboard', 'cast', 'saved'])]
+  const names = ['remote', ...(page === 'channels' ? ['channels'] : ['keyboard', 'cast', 'saved', 'channels'])]
   const [dragon, map, ...shots] = await Promise.all(['dragon', 'dragon-map', ...names.map(n => 'screens/' + n)].map(n => load(`assets/${n}.webp`)))
   const made = createStage(canvas, { dragon, map, ...Object.fromEntries(names.map((n, i) => [n, shots[i]])) }, { onDial, page })
   await made.ready
