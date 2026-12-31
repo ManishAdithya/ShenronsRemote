@@ -7,17 +7,19 @@ const ART = 1254
 const clamp = t => Math.min(1, Math.max(0, t))
 const ease = t => { t = clamp(t); return t * t * (3 - 2 * t) }
 
-// One resting place per chapter. `n` overrides it on narrow screens.
+// One resting place per chapter. The story has a single trip: phone, television,
+// and home to the phone. `n` overrides a perch on narrow screens.
 const perches = [
-  { p: [-.38, .08, 0], size: 4.6, turn: 0, relief: 1, flip: 1, n: { size: 4.1, p: [-.32, .1, 0] } },
-  { p: [.3, 1.05, -9.4], size: 8.9, turn: -.06, relief: .5, flip: 1, n: {} },
-  { p: [.44, .1, .2], size: 4.1, turn: .04, relief: 1, flip: -1, n: { size: 4.1 } },
-  { p: [-.35, 1.05, -9.4], size: 8.7, turn: .06, relief: .5, flip: -1, n: {} },
-  { p: [0, .14, -.3], size: 4.7, turn: 0, relief: 1, flip: 1, n: { size: 4.3 } },
+  { p: [-.38, .08, 0], size: 4.6, relief: 1, turn: 0, n: { size: 4.15, p: [-.1, .08, 0] } },
+  { p: [-.3, .1, .2], size: 4.4, relief: 1, turn: 0, n: { size: 4, p: [-.12, .1, .2] } },
+  { p: [.3, 1.05, -9.4], size: 8.9, relief: .5, turn: -.06, tv: 1, n: { size: 8.4, p: [.1, 1.05, -9.4] } },
+  { p: [-.35, 1.05, -9.4], size: 8.7, relief: .5, turn: -.04, tv: 1, n: { size: 8.2, p: [0, 1.05, -9.4] } },
+  { p: [0, .14, -.3], size: 4.7, relief: 1, turn: 0, n: { size: 4.2, p: [-.05, .14, -.3] } },
 ]
+const mix = (a, b, t) => a + (b - a) * t
 
 const vertex = /* glsl */`
-uniform sampler2D uMap; uniform float uTime, uRelief, uSway; uniform vec2 uGaze;
+uniform sampler2D uMap; uniform float uTime, uRelief, uSway, uSwell; uniform vec2 uGaze;
 varying vec2 vUv;
 void main() {
   vUv = uv;
@@ -30,8 +32,8 @@ void main() {
   p.xy = hinge + mat2(cos(a), sin(a), -sin(a), cos(a)) * q;
   p.x += neck * uGaze.x * .012;
   // A slow swell runs through the coil.
-  p.y += sin(p.x * 5. - uTime * 1.1) * .006 * uSway;
-  p.x += sin(p.y * 6. + uTime * .8) * .005 * uSway;
+  p.y += sin(p.x * 5. - uTime * 1.1) * .006 * uSwell;
+  p.x += sin(p.y * 6. + uTime * .8) * .005 * uSwell;
   float depth = (texture2D(uMap, uv).g * 2. - 1.) * uRelief * .213;
   p.z += depth + neck * sin(uTime * .7) * .012 * uSway;
   p.xy *= 1. - depth * .42; // keep the drawn silhouette when seen from the front
@@ -45,8 +47,8 @@ void main() {
   // Four taps hide the 8-bit steps along the body.
   const float e = 2.5 / 627.;
   float s = (texture2D(uMap, vUv + vec2(e, e)).r + texture2D(uMap, vUv + vec2(-e, e)).r + texture2D(uMap, vUv + vec2(e, -e)).r + texture2D(uMap, vUv - e).r) * .25;
-  // Drawn from tail to head, and leaves the same way.
-  float cut = uShow > 0. ? s - (1. - uShow) * 1.12 + .06 : (1. + uShow) * 1.12 - .06 - s;
+  // Drawn from tail to head when the page opens.
+  float cut = s - (1. - uShow) * 1.12 + .06;
   float whole = smoothstep(0., .05, cut);
   if (whole * map.b < .002) discard;
   vec3 art = texture2D(uArt, vUv).rgb;
@@ -56,7 +58,7 @@ void main() {
   float d = s - uCharge;
   float pulse = exp(-d * d * 260.) * step(.001, uCharge) * step(uCharge, .999);
   col += art * pulse * 4. + vec3(.05, .5, .26) * pulse * map.b * .5;
-  float front = exp(-cut * cut * 900.) * step(abs(uShow), .995);
+  float front = exp(-cut * cut * 900.) * step(uShow, .995);
   col += (art * 3. + vec3(.12, .8, .42) * map.b) * front;
   gl_FragColor = vec4(col * whole, clamp(map.b, 0., 1.) * whole);
 }`
@@ -72,7 +74,7 @@ export function createDragon(art, map, anisotropy = 8) {
   }
   const uniforms = {
     uArt: { value: texture(art, true) }, uMap: { value: texture(map) }, uTime: clock, uCharge: charge,
-    uShow: { value: 1 }, uSway: { value: 1 }, uRelief: { value: 1 }, uGaze: { value: new THREE.Vector2() },
+    uShow: { value: 1 }, uSway: { value: 1 }, uSwell: { value: 1 }, uRelief: { value: 1 }, uGaze: { value: new THREE.Vector2() },
   }
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 110, 110), new THREE.ShaderMaterial({
     uniforms, vertexShader: vertex, fragmentShader: fragment, side: THREE.DoubleSide, transparent: true, depthWrite: false,
@@ -85,24 +87,22 @@ export function createDragon(art, map, anisotropy = 8) {
 
   function update({ at, intro, calm, narrow, x, y }) {
     const i = Math.min(perches.length - 2, Math.floor(at)), t = at - i
-    // Leave the old perch completely before appearing at the next.
-    const next = t > .5
-    const base = perches[next ? i + 1 : i], perch = narrow ? { ...base, ...base.n } : base
-    const away = next ? 1 - t : t
-    let show = 1
-    if (next) show = ease((t - .5) / .4)
-    else if (t > 0) show = -ease(1 - (t - .06) / .4)
-    if (show === -1) show = 1
-    if (at === 0 && intro < 1) show = ease((intro - .12) / .7)
-    uniforms.uShow.value = show
-    group.visible = Math.abs(show) > .002
-    const lift = ease(away * 2)
-    group.position.set(perch.p[0] + (next ? -1 : 1) * lift * .35 * perch.flip, perch.p[1] + (next ? -.3 : .5) * lift, perch.p[2])
-    group.rotation.set(0, (next ? -.5 : .5) * lift + (calm ? 0 : Math.sin(clock.value * .33) * .05) + x * .1, perch.turn + (calm ? 0 : Math.sin(clock.value * .5) * .012))
-    group.scale.set(perch.size * perch.flip, perch.size, perch.size)
-    uniforms.uRelief.value = perch.relief
-    uniforms.uSway.value = calm ? 0 : 1
-    uniforms.uGaze.value.set(x * perch.flip, y)
+    const [a, b] = [perches[i], perches[i + 1]].map(q => narrow ? { ...q, ...q.n } : q)
+    // Lift clear of the phone, cross over, settle down behind the television. Coming home is the same path reversed.
+    const leaves = !a.tv && b.tv, returns = a.tv && !b.tv, trip = leaves || returns
+    const u = returns ? 1 - t : t
+    const cross = trip ? ease((u - .2) / .6) : ease(u), k = returns ? 1 - cross : cross
+    const flight = trip ? Math.sin(Math.PI * ease(u)) : 0
+    uniforms.uShow.value = at === 0 && intro < 1 ? ease((intro - .12) / .7) : 1
+    group.visible = uniforms.uShow.value > .002
+    const idle = calm ? 0 : 1, time = clock.value
+    group.position.set(mix(a.p[0], b.p[0], k), mix(a.p[1], b.p[1], k) + flight * 2.65, mix(a.p[2], b.p[2], k))
+    group.rotation.set(flight * -.16, Math.sin(time * .33) * .05 * idle + x * .1, mix(a.turn, b.turn, k) + Math.sin(time * .5) * .012 * idle + flight * .1)
+    group.scale.setScalar(mix(a.size, b.size, k))
+    uniforms.uRelief.value = mix(a.relief, b.relief, k)
+    uniforms.uSway.value = idle
+    uniforms.uSwell.value = idle * (1 + flight * 3)
+    uniforms.uGaze.value.set(x, y)
   }
   return { group, update }
 }

@@ -40,6 +40,7 @@ root.classList.add('js')
 let stage = null, still = reduce.matches, spots = [], running = 0, last = 0
 const steps = all('.tools li')
 const why = get('#why')
+const texts = chapters.map(c => c.querySelector('.text'))
 
 function measure() {
   const y = scrollY, h = innerHeight
@@ -57,18 +58,20 @@ function story() {
       break
     }
   }
-  const s = spots[2], q = clamp((y - s.from) / Math.max(1, s.to - s.from)) * 3
+  // Pinned text bows out before it can slide over the scene.
+  if (stage) for (const i of [1, 2]) texts[i].style.opacity = clamp(1 - (y - spots[i].to) / (innerHeight * .3)).toFixed(3)
+  const s = spots[1], q = clamp((y - s.from) / Math.max(1, s.to - s.from)) * 3
   const step = Math.min(2, Math.floor(q))
   steps.forEach((li, i) => { li.classList.toggle('on', i === step); li.style.setProperty('--fill', clamp(q - i)) })
   header.classList.toggle('stuck', y > 40)
   const near = Math.round(at)
   const box = why.getBoundingClientRect(), half = innerHeight / 2
-  const section = box.top < half && box.bottom > half ? 'why' : chapters[near].id
+  const section = box.top < half && box.bottom > half ? 'why' : near === 2 ? 'tools' : chapters[near].id
   for (const a of nav.querySelectorAll('a')) {
     if (a.hash === '#' + section) a.setAttribute('aria-current', 'true')
     else a.removeAttribute('aria-current')
   }
-  root.style.setProperty('--veil', clamp(at < 2 ? 1 - Math.max(0, at - 1) * 2 : 0))
+  root.style.setProperty('--veil', clamp(1 - 2 * Math.min(at, Math.abs(at - 2))))
   // Hold each screen, then turn to the next.
   return { at, near, step: Math.min(2, step + clamp((q - step - .78) / .22) * (step < 2 ? 1 : 0)) }
 }
@@ -209,7 +212,7 @@ function flat(reason) {
   stage = null
   root.classList.remove('live')
   root.classList.add('flat')
-  for (const b of dial.children) b.removeAttribute('style')
+  for (const el of [...dial.children, ...texts]) el.removeAttribute('style')
   pause.hidden = true
   measure(); sync()
 }

@@ -72,8 +72,8 @@ header{animation:soft 1s .9s both}
 .text{position:relative;width:min(38vw,600px)}
 .right .text{margin-left:auto}
 .text>p,.reveal>p{font-size:clamp(18px,1.35vw,22px);margin-top:1.2em;max-width:30em}
-#features{height:210svh;margin-top:55svh}
-#tools{height:340svh;margin-top:60svh}
+#tools{height:300svh;margin-top:55svh}
+#features{height:190svh;margin-top:80svh}
 .flow{margin-top:70svh;min-height:130svh;padding-block:22svh 18svh}
 .try{margin-top:2.2em;display:grid;gap:2px}
 .try strong{font-size:clamp(20px,1.6vw,26px);letter-spacing:-.025em;color:var(--mint)}
@@ -94,7 +94,7 @@ output{color:#94aaa1;font-size:16px}
 .tools li.on p{padding-top:.7em}
 
 /* Why Shenron: the usual annoyances are struck out as each row arrives */
-.why{position:relative;margin-top:60svh;padding:16svh var(--edge) 14svh}
+.why{position:relative;margin-top:30svh;padding:16svh var(--edge) 14svh}
 .why:before{content:"";position:absolute;z-index:-1;inset:-30svh 0;background:linear-gradient(transparent,#010604f0 30svh calc(100% - 30svh),transparent)}
 .why table{width:100%;border-collapse:collapse;margin-top:clamp(36px,7vh,80px);text-align:left}
 .why th{padding:0 0 16px;font-size:17px;font-weight:600;color:#94aaa1}.why th+th{color:var(--mint)}
@@ -171,14 +171,16 @@ h1{font-size:clamp(50px,15vw,112px)}h2{font-size:clamp(44px,12.5vw,92px)}
 .platforms{left:0;right:0;bottom:18px;justify-content:center;gap:0 18px;font-size:14px;padding:0 20px}
 .text,.right .text{width:100%;margin:0}
 .pane{align-items:flex-end;padding-bottom:max(26px,3svh)}
-.pane .text:before{content:"";position:absolute;z-index:-1;inset:-90px calc(var(--edge)*-1) -60px;background:linear-gradient(transparent,#010604e6 90px)}
+.pane .text:before{content:"";position:absolute;z-index:-1;inset:-90px calc(var(--edge)*-1) -140px;background:linear-gradient(transparent,#010604e6 90px calc(100% - 110px),transparent)}
 .text>p,.reveal>p{font-size:17px;line-height:1.45;margin-top:.8em}
 #features .reveal>p+p{margin-top:.2em}
 .try{margin-top:1em}output{font-size:15px}
 .tools ul{gap:10px}.tools h3{font-size:clamp(36px,10.5vw,76px)}.tools li p{font-size:17px;line-height:1.45}
-.why{padding-block:12svh 8svh}
-.why thead th{font-size:15px}.why th:first-child{width:38%}.why td:first-child{padding-right:18px}
-.why s{font-size:16px;line-height:1.35}.why strong{font-size:25px}.why td p{font-size:16px;line-height:1.4}
+#tools{height:260svh;margin-top:30svh}#features{height:160svh;margin-top:70svh}
+.why{padding-block:12svh 8svh;margin-top:20svh}
+.why table{margin-top:28px}.why thead{position:absolute;clip-path:inset(50%)}
+.why tr{display:block;padding:18px 0 20px;border-top:1px solid var(--line)}.why td{display:block;padding:0!important;border:0}
+.why s{font-size:16px}.why strong{font-size:clamp(29px,8.4vw,52px);margin-top:8px}.why td p{font-size:17px;line-height:1.4}
 .flow{padding-block:58svh 8svh;margin-top:50svh;min-height:0}
 .flow .text:before{content:"";position:absolute;z-index:-1;inset:-110px calc(var(--edge)*-1) -10svh;background:linear-gradient(transparent,#010604ee 150px)}
 ol{gap:28px;margin:30px 0 34px}ol li{padding-left:62px}ol li:before{width:42px;height:42px}ol li:not(:last-child):after{left:20px;top:46px}

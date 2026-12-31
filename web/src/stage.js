@@ -21,27 +21,27 @@ const poses = [
   { // Your TV. One remote.
     cam: [0, .2, 9.6], look: [0, .08, 0], fov: 30.5, shift: [.232, -.015], phone: [.12, .03, 0], rot: [-.05, -.36, -.17],
     explode: 0, tv: 0, tvY: -5.5, glow: 1, pool: [0, 0],
-    n: { fov: 47, shift: [-.01, -.195], cam: [0, .3, 9.6] },
-  },
-  { // Right under your thumb.
-    cam: [-3.1, 1.75, 8.3], look: [.1, .55, -2.6], fov: 37, shift: [.21, -.02], phone: [.15, .12, 1.3], rot: [-.62, -.5, -.1],
-    explode: 1, tv: 1, tvY: .75, glow: .6, pool: [.3, 1],
-    n: { cam: [-1.9, 2.2, 10.4], look: [.05, .55, -2.6], fov: 48, shift: [0, .165], phone: [.1, -.15, 1.9], rot: [-.66, -.3, -.06] },
+    n: { fov: 48, shift: [0, -.2], cam: [0, .3, 9.6], phone: [.26, .03, 0] },
   },
   { // Type it. Cast it. Switch it.
     cam: [.6, .1, 8.8], look: [0, .06, 0], fov: 32, shift: [-.23, -.02], phone: [0, .02, .3], rot: [0, .3, .04],
     explode: 0, tv: 0, tvY: -5.5, glow: .8, pool: [0, .2],
-    n: { fov: 44, shift: [0, .17] },
+    n: { fov: 51, shift: [0, .2], phone: [.2, .02, .3] },
+  },
+  { // Right under your thumb.
+    cam: [-3.1, 1.75, 8.3], look: [.1, .55, -2.6], fov: 37, shift: [.21, -.02], phone: [.15, .12, 1.3], rot: [-.62, -.5, -.1],
+    explode: 1, tv: 1, tvY: .75, glow: .6, pool: [.3, 1],
+    n: { cam: [-1.5, 2.2, 10.4], look: [.05, .55, -2.6], fov: 54, shift: [.02, .175], phone: [.35, -.2, 1.9], rot: [-.66, -.3, -.06] },
   },
   { // Find your TV.
-    cam: [1.9, 1, 4.4], look: [-.1, 1.5, -8], fov: 35, shift: [-.23, -.01], phone: [-6, -3, 2], rot: [0, 1.2, .3],
+    cam: [1.9, 1, 4.4], look: [-.1, 1.5, -8], fov: 35, shift: [-.23, -.01], phone: [0, -5.4, -.3], rot: [0, .4, 0],
     explode: 0, tv: 1, tvY: .75, glow: .55, pool: [0, -7],
-    n: { cam: [1.1, 1.3, 7.4], fov: 42, shift: [0, .2] },
+    n: { cam: [.8, 1.3, 7.4], look: [0, 1.5, -8], fov: 56, shift: [0, .22] },
   },
   { // Get connected.
     cam: [-.8, .75, 8.2], look: [-.2, .4, 0], fov: 34, shift: [-.235, -.01], phone: [.55, -.05, -.3], rot: [-.03, -.42, -.1],
     explode: 0, tv: .8, tvY: .75, glow: 1, pool: [0, .3],
-    n: { fov: 49, shift: [0, .215], cam: [-.6, .8, 9] },
+    n: { fov: 51, shift: [0, .22], cam: [-.4, .8, 9], phone: [.35, -.05, -.3] },
   },
 ]
 
@@ -160,21 +160,19 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
 
     const p = blend('phone'), r = blend('rot')
     phone.group.position.set(p[0], p[1] - (1 - outQuint((intro - .16) / .72)) * 3.9 + Math.sin(time * .8) * .035 * drift, p[2])
-    // In the third chapter the phone turns over each time it changes screen.
-    const spin = view.at > 1.5 ? view.step : 0
-    const whole = Math.floor(spin + .0001), part = smooth((spin - whole - .15) / .7)
-    const turn = (whole + part) * TAU * (view.at < 3 ? 1 : 0)
-    const passage = view.at < 1 ? 0 : view.at < 2 ? smooth(view.at - 1) * TAU : 0
+    const spin = view.at > .5 ? view.step : 0
     phone.group.rotation.set(
       r[0] - view.py * .06 + Math.sin(time * .6) * .012 * drift,
-      r[1] - (1 - settle) * TAU * 1.25 + turn + passage + view.px * .13,
+      r[1] - (1 - settle) * TAU * 1.25 + view.px * .13,
       r[2] + (1 - settle) * .5, 'YXZ')
     phone.group.visible = view.at < 2.98 || view.at > 3.02
     phone.state.explode = blend('explode')
     const screens = ['type', 'cast', 'switch']
-    phone.show(view.at > 1.5 && view.at < 2.6 ? screens[Math.min(2, Math.round(spin))] : 'remote')
+    phone.show(view.at > .5 && view.at < 1.5 ? screens[Math.min(2, Math.round(spin))] : 'remote')
+    // The picture dips to black and back whenever it changes.
+    const gap = Math.min(Math.abs(view.at - .5), Math.abs(view.at - 1.5), view.at > .5 && view.at < 1.5 ? Math.abs(spin % 1 - .5) : 1)
+    phone.state.light = (.15 + .85 * smooth((intro - .42) / .2)) * (view.calm ? 1 : smooth(gap / .22))
     phone.update(dt)
-    phone.screenMaterial.emissiveIntensity = .15 + .85 * smooth((intro - .42) / .2)
 
     tv.group.visible = blend('tv') > .01
     tv.state.on = smooth((blend('tv') - .55) * 2.4)
@@ -199,7 +197,7 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
   }
 
   function anchors() {
-    if (view.at < .7 || view.at > 1.35) return
+    if (view.at < 1.7 || view.at > 2.35) return
     phone.group.updateMatrixWorld()
     const list = {}
     for (const [name, get] of Object.entries(phone.anchors)) {

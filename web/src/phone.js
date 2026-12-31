@@ -149,7 +149,7 @@ export function createPhone(images, anisotropy = 8) {
   ring.position.set(cx, cy, .006)
   controls.add(ring)
 
-  const state = { explode: 0, screen: 'remote', time: 0 }
+  const state = { explode: 0, screen: 'remote', light: 1 }
   const ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * t * (t * (6 * t - 15) + 10) }
   function update(dt) {
     const spread = d => ease(state.explode * 1.45 - d)
@@ -157,9 +157,12 @@ export function createPhone(images, anisotropy = 8) {
       p.press *= Math.exp(-dt * 7)
       const e = spread(p.delay)
       p.holder.position.z = p.lift * e - p.press * .07 * Math.max(.15, e)
-      p.face.emissiveIntensity = 1 + p.press * 1.5
+      p.face.emissiveIntensity = (1 + p.press * 1.5) * state.light
       p.face.envMapIntensity = .2 + e * .3
     }
+    screenMaterial.emissiveIntensity = state.light
+    ringFront.material.uniforms.uAlpha.value = 1.5 * state.light
+    ringFront.visible = state.light > .02
     const e = spread(.08)
     ring.position.z = .006 + .68 * e
     ring.scale.setScalar(1 + .07 * e)
