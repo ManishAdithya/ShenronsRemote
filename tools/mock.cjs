@@ -3,7 +3,7 @@ const http = require('node:http')
 const pin = String(require('node:crypto').randomInt(1000,10000))
 console.log("Simulated TV code", pin)
 let volume = 18, mute = false, power = "active", paired
-const keys = 'Up Down Left Right Confirm Home Return VolumeUp VolumeDown Mute Play Pause Prev Next Input PowerOff InternetVideo'.split(' ')
+const keys = 'Up Down Left Right Confirm Home Return VolumeUp VolumeDown Mute Play Pause Prev Next Input PowerOff InternetVideo ChannelUp ChannelDown EPG Num0 Num1 Num2 Num3 Num4 Num5 Num6 Num7 Num8 Num9'.split(' ')
 const buttons = keys.map((name,i)=>({name,value:Buffer.from([1,i]).toString('base64')}))
 http.createServer((req,res)=>{
   let data = ''

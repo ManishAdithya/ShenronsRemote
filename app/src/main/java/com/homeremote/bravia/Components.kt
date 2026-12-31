@@ -245,3 +245,35 @@ private class Wedge(private val key: TvKey, private val hub: Float) : Shape {
         Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
 }
+
+/** Channel keys and number pad. Stays open so channels can be changed one after another. */
+@Composable internal fun Channels(r: Remote, close: () -> Unit) = Sheet("Channels", close) {
+    var box by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(16.dp)
+    fun has(key: TvKey) = key.nameIn(r.codes) != null
+    @Composable fun RowScope.key(key: TvKey, label: String, face: @Composable (Color) -> Unit) =
+        Key(r, key, label, Modifier.weight(1f).height(62.dp).panel(16.dp), shape, glass, content = face)
+    @Composable fun RowScope.digit(n: Int) = key(TvKey.digits[n], "$n") {
+        Text("$n", color = it, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+    }
+    val line = Arrangement.spacedBy(9.dp)
+    if (!r.online) Text(r.status, color = soft)
+    if (has(CHANNEL_UP) || has(CHANNEL_DOWN) || has(GUIDE)) Row(Modifier.fillMaxWidth(), line) {
+        key(CHANNEL_DOWN, "Channel down") { KeyFace(Icons.Rounded.KeyboardArrowDown, "Ch −", it) }
+        if (has(GUIDE)) key(GUIDE, "Guide") { KeyFace(Icons.Rounded.CalendarViewDay, "Guide", it) }
+        key(CHANNEL_UP, "Channel up") { KeyFace(Icons.Rounded.KeyboardArrowUp, "Ch +", it) }
+    }
+    if (TvKey.digits.any(::has)) Column(verticalArrangement = line) {
+        listOf(1..3, 4..6, 7..9).forEach { row ->
+            Row(Modifier.fillMaxWidth(), line) { row.forEach { digit(it) } }
+        }
+        Row(Modifier.fillMaxWidth(), line) {
+            key(BACK, "Back") { KeyFace(Icons.Rounded.KeyboardReturn, null, it) }
+            digit(0)
+            key(OK, "OK") { Text("OK", color = it, fontSize = 20.sp, fontWeight = FontWeight.Black) }
+        }
+    }
+    if (box) Text(if (r.sony) "Turn on HDMI-CEC in the box’s settings. On the TV, open Settings → External Inputs → HDMI Set-up → Device Control Keys and choose Tuning Keys. Names vary by model. If the box still ignores these keys, it can’t be controlled through the TV."
+        else "These keys go to the device you connected to. It must pass them to the box over HDMI-CEC, and the box must accept them. An Android TV or Google TV box can be added as its own device instead.", color = soft)
+    else TextButton({ box = true }, Modifier.heightIn(min = 48.dp)) { Text("Using a set-top box?") }
+}

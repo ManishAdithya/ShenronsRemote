@@ -65,6 +65,8 @@ class NetworkRemote(private val api: SonyClient, val tv: SavedTv, private val st
         return keys.mapKeys { it.key.names.first() }
     }
 
+    private fun digits(prefix: String) = TvKey.digits.withIndex().associate { (n, key) -> key to "$prefix$n" }
+
     private suspend fun samsung(): Map<TvKey,String> {
         val name = Base64.getEncoder().encodeToString("Shenron Remote".toByteArray())
         open("ws://$ip:${port ?: 8001}/api/v2/channels/samsung.remote.control?name=$name")
@@ -76,7 +78,8 @@ class NetworkRemote(private val api: SonyClient, val tv: SavedTv, private val st
         }
         return mapOf(UP to "UP", DOWN to "DOWN", LEFT to "LEFT", RIGHT to "RIGHT", OK to "ENTER",
             HOME to "HOME", BACK to "RETURN", VOLUME_UP to "VOLUP", VOLUME_DOWN to "VOLDOWN",
-            MUTE to "MUTE", INPUT to "SOURCE", PLAY to "PLAY", PAUSE to "PAUSE", POWER_OFF to "POWEROFF")
+            MUTE to "MUTE", INPUT to "SOURCE", PLAY to "PLAY", PAUSE to "PAUSE", POWER_OFF to "POWEROFF",
+            CHANNEL_UP to "CHUP", CHANNEL_DOWN to "CHDOWN", GUIDE to "GUIDE").plus(digits(""))
             .mapValues { "KEY_" + it.value }
     }
 
@@ -105,7 +108,8 @@ class NetworkRemote(private val api: SonyClient, val tv: SavedTv, private val st
         pointer = open(path, true)
         return mapOf(UP to "UP", DOWN to "DOWN", LEFT to "LEFT", RIGHT to "RIGHT", OK to "ENTER",
             BACK to "BACK", HOME to "HOME", VOLUME_UP to "VOLUMEUP", VOLUME_DOWN to "VOLUMEDOWN",
-            MUTE to "MUTE", INPUT to "INPUT_HUB", PLAY to "PLAY", PAUSE to "PAUSE", POWER_OFF to "turnOff")
+            MUTE to "MUTE", INPUT to "INPUT_HUB", PLAY to "PLAY", PAUSE to "PAUSE", POWER_OFF to "turnOff",
+            CHANNEL_UP to "CHANNELUP", CHANNEL_DOWN to "CHANNELDOWN", GUIDE to "PROGRAM") + digits("")
     }
 
     private suspend fun philips(): Map<TvKey,String> {
@@ -116,7 +120,8 @@ class NetworkRemote(private val api: SonyClient, val tv: SavedTv, private val st
         return mapOf(UP to "CursorUp", DOWN to "CursorDown", LEFT to "CursorLeft", RIGHT to "CursorRight",
             OK to "Confirm", BACK to "Back", HOME to "Home", INPUT to "Source", VOLUME_UP to "VolumeUp",
             VOLUME_DOWN to "VolumeDown", MUTE to "Mute", PLAY to "Play", PAUSE to "Pause",
-            PREVIOUS to "Previous", NEXT to "Next", POWER_OFF to "Standby")
+            PREVIOUS to "Previous", NEXT to "Next", POWER_OFF to "Standby",
+            CHANNEL_UP to "ChannelStepUp", CHANNEL_DOWN to "ChannelStepDown") + digits("Digit")
     }
 
     private suspend fun dlna(): Map<TvKey,String> {

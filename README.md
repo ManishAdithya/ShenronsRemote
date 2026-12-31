@@ -2,7 +2,7 @@
 
 **Your TV. One remote.** A free Android remote for compatible Sony BRAVIA, Samsung, LG webOS, Philips, Android TV and Google TV models. It works over your home Wi-Fi with no ads, account, subscription or trackers.
 
-**[Visit the website](https://shenrons-remote.vercel.app)** · **[Download v2.3](https://shenrons-remote.vercel.app/ShenronsRemote-2.3.apk)** (2.1 MB, Android 8 or later)
+**[Visit the website](https://shenrons-remote.vercel.app)** · **[Download v2.4](https://shenrons-remote.vercel.app/ShenronsRemote-2.4.apk)** (2.1 MB, Android 8 or later)
 
 [![The website, with the emerald dragon coiled around a phone running the app](docs/images/website.webp)](https://shenrons-remote.vercel.app)
 
@@ -11,6 +11,7 @@
 | ![Remote screen with a glass directional pad](site/assets/screens/remote.webp) | ![YouTube search typed from the phone keyboard](site/assets/screens/keyboard.webp) | ![Casting and screen mirroring options](site/assets/screens/cast.webp) | ![Switching between saved TVs](site/assets/screens/saved.webp) |
 
 - **Everyday controls** — directional pad, volume, playback, input and power. Hold an arrow or volume key to repeat it.
+- **Channels** — channel up and down, a number pad and the TV guide, where the TV supports them.
 - **YouTube typing** — write a search on the phone and the app enters it on the TV's letter grid.
 - **Casting** — play a local photo, video or audio file, or open Android screen mirroring.
 - **Several TVs** — save up to ten and switch between them.
@@ -26,7 +27,8 @@ Major releases only. Smaller updates (v1.1, v1.2 and v1.5 to v1.7) are left out.
 
 | Version | Date | What changed | Download |
 | --- | --- | --- | --- |
-| **v2.3** (current) | 31 Dec 2026 | New launch animation. The website became a real-time 3D scene. | [APK](https://shenrons-remote.vercel.app/ShenronsRemote-2.3.apk) |
+| **v2.4** (current) | 31 Dec 2026 | Channel up and down, a number pad and a guide key. | [APK](https://shenrons-remote.vercel.app/ShenronsRemote-2.4.apk) |
+| **v2.3** | 31 Dec 2026 | New launch animation. The website became a real-time 3D scene. | [APK](https://shenrons-remote.vercel.app/ShenronsRemote-2.3.apk) |
 | **v2.2** | 31 Dec 2026 | Jade Orbit design with a glass directional pad and touch lighting. First public website, on Vercel. | [APK](https://shenrons-remote.vercel.app/ShenronsRemote-2.2.apk) |
 | **v2.1** | 31 Dec 2026 | Android TV and Google TV support, with six-character pairing and encrypted reconnection. | [Release](https://github.com/ManishAdithya/ShenronsRemote/releases/tag/v2.1) |
 | **v2.0** | 31 Dec 2026 | Beyond Sony: Samsung, LG webOS, Philips and DLNA, plus saved TVs. | [Release](https://github.com/ManishAdithya/ShenronsRemote/releases/tag/v2.0) |
@@ -70,7 +72,7 @@ No ADB or developer settings are required. Original Cast-only Chromecast models 
 
 ## Install and pair
 
-1. [Download the APK](https://shenrons-remote.vercel.app/ShenronsRemote-2.3.apk) on the phone and open it. If prompted, allow your browser or file manager to install unknown apps. You can turn this permission back off after installation.
+1. [Download the APK](https://shenrons-remote.vercel.app/ShenronsRemote-2.4.apk) on the phone and open it. If prompted, allow your browser or file manager to install unknown apps. You can turn this permission back off after installation.
 2. Turn the TV on. On Sony, leave Remote Device / Renderer enabled. Connect the phone to the same trusted home Wi-Fi as the TV. Guest isolation or a VPN may interfere.
 3. Open **Shenron's Remote** and tap the discovered TV. Alternatively choose a TV type and check the editable address (initially `192.168.1.5`) and tap **Connect**.
 4. If the TV displays a PIN, enter it in the app and tap **Pair phone**. Sony may recognize an existing registration without a new PIN. The PIN is never saved.
@@ -86,7 +88,7 @@ Tap **Cast** on the top row.
 
 ## Updating and typing
 
-Install ShenronsRemote-2.3.apk over the existing app and choose Update. Keep the old app installed so the existing pairing survives. The TV may still show the old registration name.
+Install ShenronsRemote-2.4.apk over the existing app and choose Update. Keep the old app installed so the existing pairing survives. The TV may still show the old registration name.
 
 Open YouTube Search until the English A–G keyboard appears. Clear the field and leave **A** highlighted. On the phone tap Keyboard in the top row → **YouTube grid**, enter a query such as **tamil songs**, then tap **Start typing**. Keep the phone open and avoid other remote presses. Check the result before pressing OK on Search.
 
@@ -95,6 +97,20 @@ Grid mode sends individual arrows and OK over local Wi-Fi. It supports English l
 Direct text is still available for TV apps that support Sony text fields. Avoid entering passwords.
 
 For network wake, look under HOME → Settings → Network → Home Network Setup → Remote Start → On. Reopen the app while the TV is on to refresh capability detection.
+
+## Channels and set-top boxes
+
+Tap **Channels** in the top row. Sony shows only the keys the TV reports. Philips has no guide key, and DLNA has no channel keys.
+
+<img src="docs/images/app-channels.webp" width="260" alt="Channel keys, guide and number pad">
+
+These keys go to the TV. A set-top box on HDMI responds only if the TV passes them on over HDMI-CEC and the box accepts them:
+
+1. Turn on HDMI-CEC in the box's settings, if it has the option.
+2. On a BRAVIA, open Settings → External Inputs → HDMI Set-up → Device Control Keys and choose **Tuning Keys**. Names vary by model.
+3. Switch the TV to the box's input and try **Ch +**.
+
+If the box still ignores the keys, the app cannot control it through the TV. An Android TV or Google TV box on the same Wi-Fi can be added as its own device instead. The app has no infrared.
 
 ## Using the remote
 
@@ -115,10 +131,10 @@ Offline tests and emulator checks use simulated TV responses. Actual pairing, di
 
 ## Jade Orbit website and app
 
-Version 2.3 plays a new launch animation once, for new installs and for updates. Tap or press Back to skip it. It stays off when Android animations are disabled, and later launches go straight to the remote. To show it again after a future update, raise `INTRO` in `MainActivity.kt`.
+The app plays a new launch animation once, for new installs and for updates. Tap or press Back to skip it. It stays off when Android animations are disabled, and later launches go straight to the remote. To show it again after a future update, raise `INTRO` in `MainActivity.kt`.
 
 The site is a static page in `site/` with a real-time WebGL scene. One scroll moves the camera through nine scenes: the phone in the dragon's coil, typing, casting, switching between three televisions, a pad to try, the comparison, compatibility, setup and the download. The phone and the televisions are geometry built in code, and the phone screens are captures of the app. The dragon is the Jade Orbit artwork with a depth map, baked by `web/dragon-map.py` from `site/assets/dragon.png` in commit 714414d. Everything on the television is a simulation, and the sample photo is painted in code. Reduced motion or Pause motion switches to still compositions. Browsers without hardware WebGL 2, or without scripts, get the same page with pictures.
 
-Build the APK as above, then copy it to `site/ShenronsRemote-2.3.apk`. APKs are excluded from Git. Run `node tools/site.cjs` and visit http://127.0.0.1:8772 for an hour. Opening `site/index.html` directly shows the still version, because browsers block WebGL textures from local files. For a trusted home network, pass the computer's private IPv4 address as an argument. The server restricts requests to the same IPv4 /24. The site and Android app work independently.
+Build the APK as above, then copy it to `site/ShenronsRemote-2.4.apk`. APKs are excluded from Git. Run `node tools/site.cjs` and visit http://127.0.0.1:8772 for an hour. Opening `site/index.html` directly shows the still version, because browsers block WebGL textures from local files. For a trusted home network, pass the computer's private IPv4 address as an argument. The server restricts requests to the same IPv4 /24. The site and Android app work independently.
 
 The scene's source is in `web/`. After editing it run `npm ci` and `npm run build` there to regenerate `site/motion.js`. `site/index.html` and `site/style.css` are edited directly. `node check.mjs` takes pictures of any scene in Chrome, and `node test.mjs` checks the menu, pad, brand panels, downloads, screen sizes and fallbacks. Deployment needs no build step.

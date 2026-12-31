@@ -279,7 +279,9 @@ class MainActivity : ComponentActivity() {
     var help by remember { mutableStateOf(false) }
     var power by remember { mutableStateOf(false) }
     var typing by remember(r.online) { mutableStateOf(false) }
+    var tuning by remember { mutableStateOf(false) }
     val openCast = castSheet(r)
+    if (tuning && r.channels) Channels(r) { tuning = false }
     if (typing && (r.keyboard || r.gridAvailable)) PhoneKeyboard(r) { typing = false }
 
     // Hold the last reason on screen while the app retries, so the layout doesn't jump.
@@ -312,7 +314,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         HorizontalDivider(color = edge.copy(alpha=.52f))
-        Sources(r, strip, { typing = true }, { help = true }, openCast)
+        Sources(r, strip, { typing = true }, { help = true }, { tuning = true }, openCast)
     }
 
     if (width > height && width >= 560.dp) {
@@ -384,7 +386,7 @@ class MainActivity : ComponentActivity() {
 }
 
 /** Ways to start watching. Only what this TV supports is shown. */
-@Composable private fun Sources(r: Remote, height: Dp, type: () -> Unit, help: () -> Unit, cast: () -> Unit) {
+@Composable private fun Sources(r: Remote, height: Dp, type: () -> Unit, help: () -> Unit, tune: () -> Unit, cast: () -> Unit) {
     val keyboard = r.keyboard || r.gridAvailable
     val video = INTERNET_VIDEO.nameIn(r.codes) != null
     val shape = RoundedCornerShape(14.dp)
@@ -392,6 +394,7 @@ class MainActivity : ComponentActivity() {
         if (keyboard) Shortcut(Modifier.weight(1f), shape, icons.Keyboard, "Keyboard", r.online, ivory, action = type)
         if (video) Key(r, INTERNET_VIDEO, "Internet Video", Modifier.weight(1f).fillMaxHeight(),
             shape, SolidColor(Color.Transparent)) { KeyFace(icons.LiveTv, "Video", it) }
+        if (r.channels) Shortcut(Modifier.weight(1f), shape, icons.Dialpad, "Channels", r.online, ivory, action = tune)
         val known = r.youtube != null
         if (r.sony) Shortcut(Modifier.weight(1f), shape, if (known) icons.SmartDisplay else icons.HelpOutline, "YouTube",
             r.online, if (known) ivory else soft, if (known) "YouTube" else "YouTube help") {

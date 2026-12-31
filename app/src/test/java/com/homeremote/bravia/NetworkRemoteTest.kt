@@ -38,8 +38,11 @@ class NetworkRemoteTest {
     @Test fun samsungApproval() = runBlocking {
         socket("""{"event":"ms.channel.connect"}""")
         remote(Platform.SAMSUNG).use {
-            it.press(it.connect().getValue("Confirm"))
-            assertTrue(received.poll(3,TimeUnit.SECONDS).contains("KEY_ENTER"))
+            val keys = it.connect()
+            for ((name,code) in listOf("Confirm" to "ENTER","ChannelUp" to "CHUP","Num0" to "0","Num9" to "9")) {
+                it.press(keys.getValue(name))
+                assertTrue(received.poll(3,TimeUnit.SECONDS).contains("\"KEY_$code\""))
+            }
             assertNull(server.takeRequest().getHeader("Cookie"))
         }
     }
@@ -51,7 +54,9 @@ class NetworkRemoteTest {
         socket()
         socket()
         remote(Platform.LG).use {
-            it.press(it.connect().getValue("VolumeUp"))
+            val keys = it.connect()
+            assertEquals(listOf("CHANNELDOWN","PROGRAM","0","9"),listOf("ChannelDown","EPG","Num0","Num9").map(keys::get))
+            it.press(keys.getValue("VolumeUp"))
             assertEquals("paired",data["webos:$ip"])
             repeat(2) { assertNull(server.takeRequest().getHeader("Cookie")); received.poll(3,TimeUnit.SECONDS) }
             assertEquals("type:button\nname:VOLUMEUP\n\n",received.poll(3,TimeUnit.SECONDS))
@@ -61,7 +66,9 @@ class NetworkRemoteTest {
         server.enqueue(MockResponse().setBody("""{"model":"test"}"""))
         server.enqueue(MockResponse())
         remote(Platform.PHILIPS).use {
-            it.press(it.connect().getValue("Up"))
+            val keys = it.connect()
+            assertEquals(listOf("ChannelStepUp","Digit0","Digit9",null),listOf("ChannelUp","Num0","Num9","EPG").map(keys::get))
+            it.press(keys.getValue("Up"))
             assertEquals("/1/system",server.takeRequest().path)
             val key = server.takeRequest()
             assertNull(key.getHeader("Cookie"))

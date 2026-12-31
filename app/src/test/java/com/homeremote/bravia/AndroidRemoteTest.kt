@@ -70,6 +70,8 @@ class AndroidRemoteTest {
                     "%02XABCD".format(first)
                 },{ level = it }).use { client ->
                     val mapping = client.connect()
+                    assertEquals(listOf("166","167","172","7","16"),listOf(TvKey.CHANNEL_UP,TvKey.CHANNEL_DOWN,
+                        TvKey.GUIDE,TvKey.NUM_0,TvKey.NUM_9).map(mapping::get))
                     assertEquals(Volume(24,100,true),level)
                     client.press(mapping.getValue(TvKey.OK))
                 }

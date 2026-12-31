@@ -9,7 +9,7 @@ const files = new Map(Object.entries({
   '/assets/logo.webp':'image/webp','/assets/poster.webp':'image/webp','/assets/dragon.webp':'image/webp','/assets/dragon-map.webp':'image/webp','/assets/fonts/hanken-grotesk.woff2':'font/woff2',
   '/assets/screens/remote.webp':'image/webp','/assets/screens/keyboard.webp':'image/webp',
   '/assets/screens/cast.webp':'image/webp','/assets/screens/saved.webp':'image/webp',
-  '/ShenronsRemote-2.3.apk':'application/vnd.android.package-archive'
+  '/ShenronsRemote-2.4.apk':'application/vnd.android.package-archive'
 }))
 const server=http.createServer((req,res)=>{
   const url=req.url==='/'?'/index.html':req.url

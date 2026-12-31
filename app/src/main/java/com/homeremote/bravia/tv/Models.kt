@@ -7,7 +7,13 @@ enum class TvKey(vararg val names: String, val repeats: Boolean = false) {
     OK("Confirm", "DpadCenter", "Enter"), HOME("Home"), BACK("Return", "Back"), OPTIONS("Options", "ActionMenu"),
     VOLUME_UP("VolumeUp", repeats = true), VOLUME_DOWN("VolumeDown", repeats = true), MUTE("Mute"),
     PLAY("Play"), PAUSE("Pause"), PREVIOUS("Prev", "Previous"), NEXT("Next"),
-    INPUT("Input"), POWER_OFF("PowerOff"), INTERNET_VIDEO("InternetVideo", "InternetVideos");
+    INPUT("Input"), POWER_OFF("PowerOff"), INTERNET_VIDEO("InternetVideo", "InternetVideos"),
+    CHANNEL_UP("ChannelUp", repeats = true), CHANNEL_DOWN("ChannelDown", repeats = true), GUIDE("EPG", "GGuide", "Guide"),
+    NUM_0("Num0"), NUM_1("Num1"), NUM_2("Num2"), NUM_3("Num3"), NUM_4("Num4"),
+    NUM_5("Num5"), NUM_6("Num6"), NUM_7("Num7"), NUM_8("Num8"), NUM_9("Num9");
+    companion object {
+        val digits = listOf(NUM_0, NUM_1, NUM_2, NUM_3, NUM_4, NUM_5, NUM_6, NUM_7, NUM_8, NUM_9)
+    }
 
     fun nameIn(codes: Map<String, String>) = names.firstOrNull { it in codes }
 }

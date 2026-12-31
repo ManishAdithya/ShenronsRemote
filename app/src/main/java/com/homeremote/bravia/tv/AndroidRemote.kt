@@ -150,7 +150,9 @@ internal class AndroidRemote(
             control.soTimeout = 30000
             if (features and 2 == 0) reject("TV did not enable remote keys.")
             val keys = mutableMapOf(UP to "19",DOWN to "20",LEFT to "21",RIGHT to "22",OK to "23",
-                HOME to "3",BACK to "4",PLAY to "126",PAUSE to "127",PREVIOUS to "88",NEXT to "87",INPUT to "178")
+                HOME to "3",BACK to "4",PLAY to "126",PAUSE to "127",PREVIOUS to "88",NEXT to "87",INPUT to "178",
+                CHANNEL_UP to "166",CHANNEL_DOWN to "167",GUIDE to "172")
+            TvKey.digits.forEachIndexed { n, key -> keys[key] = "${7 + n}" }
             if (features and 64 != 0) keys.putAll(mapOf(VOLUME_UP to "24",VOLUME_DOWN to "25", MUTE to "164"))
             if (features and 32 != 0) keys[POWER_OFF] = "223"
             keys

@@ -41,8 +41,8 @@ try {
   const page = await open(gpu, 1440, 900)
   await wait(1200)
   const links = await page.$$eval('a[download]', a => a.map(x => x.getAttribute('href')))
-  ok('three download links, all v2.3', links.length === 3 && links.every(l => l === 'ShenronsRemote-2.3.apk'))
-  const apk = await page.evaluate(async () => { const r = await fetch('ShenronsRemote-2.3.apk'); const b = new Uint8Array(await r.arrayBuffer()); return [r.status, b.length, String.fromCharCode(b[0], b[1])] })
+  ok('three download links, all v2.4', links.length === 3 && links.every(l => l === 'ShenronsRemote-2.4.apk'))
+  const apk = await page.evaluate(async () => { const r = await fetch('ShenronsRemote-2.4.apk'); const b = new Uint8Array(await r.arrayBuffer()); return [r.status, b.length, String.fromCharCode(b[0], b[1])] })
   ok('download is a real APK', apk[0] === 200 && apk[1] > 2e6 && apk[2] === 'PK', apk.join(' '))
   for (const id of ['tools', 'why', 'compatibility', 'setup']) {
     await page.click(`nav a[href="#${id}"]`)

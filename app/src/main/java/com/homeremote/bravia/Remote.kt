@@ -12,6 +12,8 @@ import kotlinx.coroutines.channels.Channel
 import java.net.DatagramSocket
 import java.net.InetAddress
 
+private const val QUEUE = 8
+
 class Remote(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("remote", 0)
     private val storage = object : KeyValue {
@@ -31,7 +33,8 @@ class Remote(app: Application) : AndroidViewModel(app) {
     private var monitor: Job? = null
     private var scan: Job? = null
     private var candidate: DiscoveredTv? = null
-    private var queue = Channel<suspend () -> Unit>(4)
+    // Holds a quickly typed channel number: a dropped digit would tune the wrong channel.
+    private var queue = Channel<suspend () -> Unit>(QUEUE)
     var saved by mutableStateOf(store.tv)
     var platform by mutableStateOf(saved?.platform ?: Platform.SONY)
     private var androidCode: CompletableDeferred<String>? = null
@@ -367,7 +370,7 @@ class Remote(app: Application) : AndroidViewModel(app) {
                 status = if (tv.platform == Platform.DLNA) "Playback only" else "Connected"
                 other = remote
                 coroutineScope {
-                    queue = Channel(4)
+                    queue = Channel(QUEUE)
                     launch {
                         for (action in queue) {
                             try { error = ""; action() } catch (e: TvException) {
@@ -409,7 +412,7 @@ class Remote(app: Application) : AndroidViewModel(app) {
 
     private suspend fun active(tv: SavedTv): Unit = coroutineScope {
         val ip = tv.ip
-        queue = Channel(4)
+        queue = Channel(QUEUE)
         launch {
             val methods = runCatching { api.appMethods(ip) }.getOrDefault(emptySet())
             ensureActive()
@@ -473,6 +476,8 @@ class Remote(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Channel controls this TV accepts. Sony lists its own; the other profiles are fixed. */
+    val channels get() = (TvKey.digits + TvKey.CHANNEL_UP + TvKey.CHANNEL_DOWN).any { it.nameIn(codes) != null }
     val gridAvailable get() = YouTubeGrid.required.all { it.nameIn(codes) != null }
 
     suspend fun typeOnGrid(keys: List<TvKey>, slow: Boolean, progress: (Int) -> Unit): String? {
