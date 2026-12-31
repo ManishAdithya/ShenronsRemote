@@ -1,6 +1,49 @@
-﻿# Shenron's Remote
+# Shenron's Remote
 
-Native Kotlin and Compose remote for compatible network TVs, including the Sony BRAVIA KDL-50W900B. Runs directly on Android 8 or later over your home Wi-Fi. No laptop, cloud, ads, subscription or IR hardware needed.
+**Your TV. One remote.** A free Android remote for compatible Sony BRAVIA, Samsung, LG webOS, Philips, Android TV and Google TV models. It works over your home Wi-Fi with no ads, account, subscription or trackers.
+
+**[Visit the website](https://shenrons-remote.vercel.app)** · **[Download v2.3](https://shenrons-remote.vercel.app/ShenronsRemote-2.3.apk)** (2.1 MB, Android 8 or later)
+
+[![The website, with the emerald dragon coiled around a phone running the app](docs/images/website.webp)](https://shenrons-remote.vercel.app)
+
+| Remote | YouTube typing | Casting | Saved TVs |
+| --- | --- | --- | --- |
+| ![Remote screen with a glass directional pad](site/assets/screens/remote.webp) | ![YouTube search typed from the phone keyboard](site/assets/screens/keyboard.webp) | ![Casting and screen mirroring options](site/assets/screens/cast.webp) | ![Finding and switching TVs](site/assets/screens/setup.webp) |
+
+- **Everyday controls** — directional pad, volume, playback, input and power. Hold an arrow or volume key to repeat it.
+- **YouTube typing** — write a search on the phone and the app enters it on the TV's letter grid.
+- **Casting** — play a local photo, video or audio file, or open Android screen mirroring.
+- **Several TVs** — save up to ten and switch between them.
+- **Local only** — commands go straight from the phone to the TV. Written in Kotlin and Jetpack Compose.
+
+Available buttons depend on the TV. Fire TV and Roku are not supported.
+
+**Contents:** [Deployments](#deployments) · [Compatibility](#compatibility-and-switching-tvs) · [Install](#install-and-pair) · [Casting](#casting) · [Typing](#updating-and-typing) · [Build](#build-and-test) · [Website](#jade-orbit-website-and-app)
+
+## Deployments
+
+Major releases only. Smaller updates (v1.1, v1.2, v1.5 and v1.6) are left out.
+
+| Version | Date | What changed | Download |
+| --- | --- | --- | --- |
+| **v2.3** (current) | 31 Dec 2026 | New launch animation. The website became a real-time 3D scene. | [APK](https://shenrons-remote.vercel.app/ShenronsRemote-2.3.apk) |
+| **v2.2** | 31 Dec 2026 | Jade Orbit design with a glass directional pad and touch lighting. First public website, on Vercel. | [APK](https://shenrons-remote.vercel.app/ShenronsRemote-2.2.apk) |
+| **v2.1** | 31 Dec 2026 | Android TV and Google TV support, with six-character pairing and encrypted reconnection. | — |
+| **v2.0** | 31 Dec 2026 | Beyond Sony: Samsung, LG webOS, Philips and DLNA, plus saved TVs. | — |
+| **v1.7** | 31 Dec 2026 | Rebuilt interface with flat charcoal surfaces and one emerald accent. | — |
+| **v1.4** | 30 Dec 2026 | Casting for local photos, videos and music, and a screen mirroring shortcut. | — |
+| **v1.3** | 30 Dec 2026 | YouTube grid typing. | — |
+| **v1.0** | 30 Dec 2026 | First release, as Home Remote for the Sony BRAVIA KDL-50W900B: discovery, PIN pairing, live volume and reconnection. | — |
+
+Every version updates in place and keeps your paired TV.
+
+| v1.1 | v1.6 | v1.7 | v2.3 |
+| --- | --- | --- | --- |
+| ![Blue first design](docs/images/app-v1.1.webp) | ![Green dragon-scale pad with a gold OK button](docs/images/app-v1.6.webp) | ![Flat charcoal design](docs/images/app-v1.7.webp) | ![Jade Orbit glass design](docs/images/app-v2.3.webp) |
+
+The website runs at [shenrons-remote.vercel.app](https://shenrons-remote.vercel.app). The `site/` folder is published to Vercel as it is, with no build step.
+
+![The website's interactive pad controlling a preview TV](docs/images/website-tv.webp)
 
 ## Compatibility and switching TVs
 
@@ -26,9 +69,9 @@ The non-Sony profiles are experimental and tested against simulated devices. Ind
 
 No ADB or developer settings are required. Original Cast-only Chromecast models and Fire TV Stick do not provide this remote protocol.
 
-## Install and pair on the OnePlus
+## Install and pair
 
-1. Copy **ShenronsRemote-2.3.apk** to the phone and open it in Files. If prompted, allow that file manager to install unknown apps. You can turn this permission back off after installation.
+1. [Download the APK](https://shenrons-remote.vercel.app/ShenronsRemote-2.3.apk) on the phone and open it. If prompted, allow your browser or file manager to install unknown apps. You can turn this permission back off after installation.
 2. Turn the TV on. On Sony, leave Remote Device / Renderer enabled. Connect the phone to the same trusted home Wi-Fi as the TV. Guest isolation or a VPN may interfere.
 3. Open **Shenron's Remote** and tap the discovered TV. Alternatively choose a TV type and check the editable address (initially `192.168.1.5`) and tap **Connect**.
 4. If the TV displays a PIN, enter it in the app and tap **Pair phone**. Sony may recognize an existing registration without a new PIN. The PIN is never saved.
