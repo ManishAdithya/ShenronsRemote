@@ -62,9 +62,9 @@ try {
   await page.click('[data-key=OK]'); await wait(1000); ok('OK opens the tile', (await tv(page)).open === 1)
   ok('demo is labelled Simulation', (await page.$eval('.sim b', b => b.textContent)) === 'Simulation')
   await goTo(page, '#compatibility'); await wait(1800)
-  for (const [k, badge] of [['samsung', 'Experimental'], ['android', 'Experimental'], ['sony', 'Tested']]) {
+  for (const [k, badge] of [['samsung', ''], ['android', ''], ['sony', 'Tested']]) {
     await page.click(`[data-tv=${k}] summary`); await wait(900)
-    const s = await page.evaluate(k => [document.querySelectorAll('details[open]').length, document.querySelector(`[data-tv=${k}]`).open, document.querySelector(`[data-tv=${k}] em`).textContent], k)
+    const s = await page.evaluate(k => [document.querySelectorAll('details[open]').length, document.querySelector(`[data-tv=${k}]`).open, document.querySelector(`[data-tv=${k}] em`)?.textContent ?? ''], k)
     ok('brand panel ' + k, s[0] === 1 && s[1] && s[2] === badge && (await tv(page)).mode === k, s.join(' '))
   }
   await page.click('#motion'); ok('Pause motion', await page.evaluate(() => document.documentElement.classList.contains('still')))
