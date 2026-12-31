@@ -22,17 +22,17 @@ Available buttons depend on the TV. Fire TV and Roku are not supported.
 
 ## Deployments
 
-Major releases only. Smaller updates (v1.1, v1.2 and v1.5 to v1.7) are left out.
+Major releases only. Smaller updates (v1.1, v1.2 and v1.5 to v1.7) are left out. Each APK below is on the [Releases page](https://github.com/ManishAdithya/ShenronsRemote/releases).
 
 | Version | Date | What changed | Download |
 | --- | --- | --- | --- |
 | **v2.3** (current) | 31 Dec 2026 | New launch animation. The website became a real-time 3D scene. | [APK](https://shenrons-remote.vercel.app/ShenronsRemote-2.3.apk) |
 | **v2.2** | 31 Dec 2026 | Jade Orbit design with a glass directional pad and touch lighting. First public website, on Vercel. | [APK](https://shenrons-remote.vercel.app/ShenronsRemote-2.2.apk) |
-| **v2.1** | 31 Dec 2026 | Android TV and Google TV support, with six-character pairing and encrypted reconnection. | — |
-| **v2.0** | 31 Dec 2026 | Beyond Sony: Samsung, LG webOS, Philips and DLNA, plus saved TVs. | — |
-| **v1.4** | 30 Dec 2026 | Casting for local photos, videos and music, and a screen mirroring shortcut. | — |
-| **v1.3** | 30 Dec 2026 | YouTube grid typing. | — |
-| **v1.0** | 30 Dec 2026 | First release, as Home Remote for the Sony BRAVIA KDL-50W900B: discovery, PIN pairing, live volume and reconnection. | — |
+| **v2.1** | 31 Dec 2026 | Android TV and Google TV support, with six-character pairing and encrypted reconnection. | [Release](https://github.com/ManishAdithya/ShenronsRemote/releases/tag/v2.1) |
+| **v2.0** | 31 Dec 2026 | Beyond Sony: Samsung, LG webOS, Philips and DLNA, plus saved TVs. | [Release](https://github.com/ManishAdithya/ShenronsRemote/releases/tag/v2.0) |
+| **v1.4** | 30 Dec 2026 | Casting for local photos, videos and music, and a screen mirroring shortcut. | [Release](https://github.com/ManishAdithya/ShenronsRemote/releases/tag/v1.4) |
+| **v1.3** | 30 Dec 2026 | YouTube grid typing. | [Release](https://github.com/ManishAdithya/ShenronsRemote/releases/tag/v1.3) |
+| **v1.0** | 30 Dec 2026 | First release, as Home Remote for the Sony BRAVIA KDL-50W900B: discovery, PIN pairing, live volume and reconnection. | [Release](https://github.com/ManishAdithya/ShenronsRemote/releases/tag/v1.0) |
 
 Every version updates in place and keeps your paired TV.
 
