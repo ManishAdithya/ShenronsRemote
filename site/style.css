@@ -195,3 +195,5 @@ footer{flex-wrap:wrap;justify-content:space-between;gap:8px 20px}footer .brand{w
 }
 .still{scroll-behavior:auto}
 @media print{.backdrop{display:none}}
+nav a{white-space:nowrap}.icon{flex:none}
+@media(min-width:761px) and (max-width:1000px) and (min-aspect-ratio:95/100){nav{gap:18px;font-size:15.5px}header .brand span{position:absolute;clip-path:inset(50%)}}
