@@ -1,43 +1,74 @@
 import * as THREE from 'three'
-import { crisp } from './glass.js'
+import { crisp, sheen } from './glass.js'
+import { paintPhoto } from './art.js'
 
 const W = 1280, H = 720
 const font = (size, weight = 600) => `${weight} ${size}px "Hanken Grotesk", Arial, sans-serif`
 const tiles = ['Films', 'Shows', 'Music', 'Photos', 'Live', 'Search', 'Radio', 'Games', 'Kids', 'Inputs']
 const hues = [158, 188, 132, 42, 172, 148, 205, 120, 60, 166]
 
-export function createTv(maxAnisotropy = 8) {
+function slab(w, h, r, depth, bevel) {
+  const s = new THREE.Shape(), x = w / 2 - bevel, y = h / 2 - bevel
+  s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.quadraticCurveTo(x, -y, x, -y + r); s.lineTo(x, y - r); s.quadraticCurveTo(x, y, x - r, y)
+  s.lineTo(-x + r, y); s.quadraticCurveTo(-x, y, -x, y - r); s.lineTo(-x, -y + r); s.quadraticCurveTo(-x, -y, -x + r, -y)
+  const g = new THREE.ExtrudeGeometry(s, { depth: depth - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 6, curveSegments: 14 })
+  g.translate(0, 0, -depth + bevel)
+  return g
+}
+const PHOTO = document.createElement('canvas')
+PHOTO.width = 1600; PHOTO.height = 900
+paintPhoto(PHOTO.getContext('2d'), 1600, 900)
+export { PHOTO }
+export const QUERY = 'tamil songs'
+
+// `stand` is 'pedestal', 'blade' or 'feet', so a row of televisions reads as different sets.
+export function createTv(maxAnisotropy = 8, { stand = 'pedestal', detail = 1.5, light = true } = {}) {
   const group = new THREE.Group()
   const w = 6.4, h = 3.6
-  const metal = new THREE.MeshPhysicalMaterial({ color: '#3c4a45', metalness: 1, roughness: .3, envMapIntensity: 1.3 })
-  const cabinet = new THREE.Mesh(new THREE.BoxGeometry(w + .1, h + .1, .09), metal)
-  cabinet.position.z = -.05
-  const hump = new THREE.Mesh(new THREE.BoxGeometry(w * .62, h * .5, .16), metal)
-  hump.position.set(0, -.5, -.15)
-  group.add(cabinet, hump)
-  for (const s of [-1, 1]) for (const z of [-1, 1]) {
-    const foot = new THREE.Mesh(new THREE.CylinderGeometry(.028, .02, .86, 14), metal)
-    foot.position.set(s * 2.3, -h / 2 - .33, z * .26)
-    foot.rotation.x = -z * .62
-    group.add(foot)
+  const metal = new THREE.MeshPhysicalMaterial({ color: '#59655f', metalness: .85, roughness: .62, envMapIntensity: .8 })
+  const shell = new THREE.MeshPhysicalMaterial({ color: '#0a1512', metalness: .5, roughness: .42, clearcoat: .5, envMapIntensity: .9 })
+  const add = (geometry, material, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geometry, material); m.position.set(x, y, z); group.add(m); return m }
+  // Brushed metal band, black glass front and a deeper electronics housing behind
+  add(slab(w + .15, h + .15, .06, .12, .034), metal, 0, 0, -.004)
+  add(slab(w + .085, h + .085, .035, .012, .003), new THREE.MeshPhysicalMaterial({ color: '#010202', roughness: .08, clearcoat: 1 }), 0, 0, .002)
+  add(slab(w * .74, h * .62, .16, .2, .05), shell, 0, -.42, -.1)
+  add(slab(.34, .035, .01, .03, .006), shell, 0, -h / 2 - .073, .002)
+  const led = add(new THREE.CircleGeometry(.011, 16), new THREE.MeshBasicMaterial({ color: '#41efa6' }), 0, -h / 2 - .073, .004)
+  const ground = -h / 2 - .73
+  if (stand === 'pedestal') {
+    add(slab(.62, .86, .05, .07, .015), metal, 0, -h / 2 - .3, -.13)
+    const foot = add(slab(2.5, 1.02, .22, .05, .018), metal, 0, ground + .055, -.06)
+    foot.rotation.x = -Math.PI / 2
+  } else if (stand === 'blade') {
+    for (const s of [-1, 1]) {
+      const leg = add(slab(.075, .8, .02, .5, .012), metal, s * 2.15, -h / 2 - .36, .16)
+      leg.rotation.z = s * .14
+      add(slab(.13, .04, .012, .84, .01), metal, s * 2.21, ground + .03, .32)
+    }
+  } else for (const s of [-1, 1]) for (const z of [-1, 1]) {
+    const foot = add(new THREE.CylinderGeometry(.034, .02, .84, 20), metal, s * 2.35, -h / 2 - .36, z * .23)
+    foot.rotation.x = -z * .55
   }
   const canvas = document.createElement('canvas')
-  canvas.width = W * 1.5; canvas.height = H * 1.5
+  canvas.width = W * detail; canvas.height = H * detail
   const g = canvas.getContext('2d')
-  g.scale(1.5, 1.5)
+  g.scale(detail, detail)
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = maxAnisotropy
   const material = crisp(new THREE.MeshBasicMaterial({ map: texture }))
   const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material)
-  panel.position.z = -.003
+  panel.position.z = .006
   group.add(panel)
+  // Only the reflections of the front glass are drawn, added over the picture.
+  const glass = add(new THREE.PlaneGeometry(w, h), sheen(), 0, 0, .009)
+  glass.renderOrder = 1
   // Light spilling off the panel
   const spill = new THREE.PointLight('#3dffae', 0, 14, 1.6)
-  spill.position.set(0, -.4, 2.2)
-  group.add(spill)
+  spill.position.set(0, -1.1, 1.5)
+  if (light) group.add(spill)
 
-  const state = { mode: 'home', x: 1, y: 0, fx: 1, fy: 0, open: 0, wantOpen: 0, on: 0 }
+  const state = { name: '', brand: '', hue: 158, typed: 0, mode: 'home', x: 1, y: 0, fx: 1, fy: 0, open: 0, wantOpen: 0, on: 0 }
   let dirty = true
 
   function wallpaper() {
@@ -124,8 +155,39 @@ export function createTv(maxAnisotropy = 8) {
       g.fillStyle = i ? '#fff' : '#02150d'; g.font = font(34, 700); g.fillText(t, x + 140, 448)
     })
   }
+  function typing() {
+    const n = Math.min(QUERY.length, Math.floor(state.typed)), next = QUERY[Math.min(QUERY.length - 1, Math.max(0, n - 1))]
+    wallpaper()
+    g.fillStyle = 'rgba(1,8,6,.62)'; g.fillRect(0, 0, W, H)
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic'
+    g.fillStyle = 'rgba(10,34,26,.95)'; pill(76, 62, W - 152, 104, 20); g.fill()
+    g.strokeStyle = '#41efa6'; g.lineWidth = 3; g.stroke()
+    g.font = font(52, 600); g.fillStyle = n ? '#fff' : 'rgba(210,235,224,.6)'
+    const text = n ? QUERY.slice(0, n) : 'Search'
+    g.fillText(text, 112, 132)
+    if (n < QUERY.length) { g.fillStyle = '#41efa6'; g.fillRect(n ? 118 + g.measureText(QUERY.slice(0, n).replace(/ $/, '\u00a0')).width : 104, 86, 4, 56) }
+    const keys = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'Space'], a = 150, b = 96, gap = 13
+    keys.forEach((k, i) => {
+      const x = 76 + (i % 7) * (a + gap), y = 212 + Math.floor(i / 7) * (b + gap), wide = k === 'Space' ? a * 2 + gap : a
+      const hit = n > 0 && (k === 'Space' ? next === ' ' : k.toLowerCase() === next)
+      if (hit) { g.shadowColor = 'rgba(70,255,175,.8)'; g.shadowBlur = 44 }
+      g.fillStyle = hit ? '#eafff5' : 'rgba(18,54,42,.92)'; pill(x, y, wide, b, 16); g.fill(); g.shadowBlur = 0
+      g.fillStyle = hit ? '#02150d' : '#d5e8df'; g.font = font(38, 650); g.textAlign = 'center'; g.fillText(k, x + wide / 2, y + 62)
+    })
+  }
+  function named() {
+    const q = g.createLinearGradient(0, 0, W, H)
+    q.addColorStop(0, `hsl(${state.hue} 72% 24%)`); q.addColorStop(1, `hsl(${state.hue + 24} 80% 4%)`)
+    g.fillStyle = q; g.fillRect(0, 0, W, H)
+    g.lineWidth = 2
+    for (let i = 0; i < 15; i++) { g.strokeStyle = `hsl(${state.hue} 90% 76% / ${.3 - i * .018})`; g.beginPath(); g.arc(W * .86, H * 1.02, 110 + i * 62, 0, 7); g.stroke() }
+    g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = font(112, 750); g.fillText(state.name, 84, 326)
+    g.font = font(44, 550); g.fillStyle = 'rgba(255,255,255,.82)'; g.fillText(state.brand, 90, 396)
+  }
   const modes = {
-    home,
+    home, typing, named,
+    photo: () => g.drawImage(PHOTO, 0, 0, W, H),
+    off: () => { g.fillStyle = '#000'; g.fillRect(0, 0, W, H) },
     sony: () => code('Sony BRAVIA', '4827'),
     android: () => code('Android TV & Google TV', '7C4A1F'),
     samsung: () => allow('Samsung'),
@@ -145,6 +207,7 @@ export function createTv(maxAnisotropy = 8) {
   }
   function paint() { modes[state.mode](); texture.needsUpdate = true; dirty = false }
   function show(mode) { if (state.mode !== mode) { state.mode = mode; state.open = state.wantOpen = 0; dirty = true } }
+  function type(n) { show('typing'); if (Math.floor(n) !== Math.floor(state.typed)) dirty = true; state.typed = n }
   function key(name) {
     show('home')
     if (name === 'OK') state.wantOpen = state.wantOpen ? 0 : 1
@@ -167,8 +230,9 @@ export function createTv(maxAnisotropy = 8) {
     if (dirty && group.visible) { paint(); }
     flash *= Math.exp(-dt * 5)
     material.color.setScalar(state.on * (.9 + flash * .35))
-    spill.intensity = state.on * 9
+    spill.intensity = state.on * 3.2
+    led.material.color.set(state.on > .4 ? '#41efa6' : '#b3372b')
   }
   document.fonts?.ready.then(() => { dirty = true })
-  return { group, state, show, key, update, redraw: () => { dirty = true }, flash: () => { flash = 1 } }
+  return { group, state, show, type, key, update, redraw: () => { dirty = true }, flash: () => { flash = 1 } }
 }

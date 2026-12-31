@@ -9,12 +9,13 @@ const ease = t => { t = clamp(t); return t * t * (3 - 2 * t) }
 
 // One resting place per chapter. The story has a single trip: phone, television,
 // and home to the phone. `n` overrides a perch on narrow screens.
+const behind = { p: [.1, .5, -5], size: 7.5, relief: .5, turn: -.03, tv: 1, dim: .8, n: { size: 7.3 } }
 const perches = [
-  { p: [-.38, .08, 0], size: 4.6, relief: 1, turn: 0, n: { size: 4.15, p: [-.1, .08, 0] } },
-  { p: [-.3, .1, .2], size: 4.4, relief: 1, turn: 0, n: { size: 4, p: [-.12, .1, .2] } },
-  { p: [.3, 1.05, -9.4], size: 8.9, relief: .5, turn: -.06, tv: 1, n: { size: 8.4, p: [.1, 1.05, -9.4] } },
-  { p: [-.35, 1.05, -9.4], size: 8.7, relief: .5, turn: -.04, tv: 1, n: { size: 8.2, p: [0, 1.05, -9.4] } },
-  { p: [0, .14, -.3], size: 4.7, relief: 1, turn: 0, n: { size: 4.2, p: [-.05, .14, -.3] } },
+  { p: [-.42, .1, 0], size: 4.6, relief: 1, turn: 0, dim: 1, n: { size: 4.3, p: [-.42, .1, 0] } }, // hero
+  behind, behind, { ...behind, dim: .6 }, behind, // type, cast, switch, try it
+  { p: [0, .7, -6.5], size: 11.5, relief: .5, turn: .05, tv: 1, dim: .035 }, // why
+  behind, behind, // compatibility, setup
+  { p: [-.42, .1, 0], size: 4.6, relief: 1, turn: 0, dim: 1, n: { size: 4.3 } }, // download
 ]
 const mix = (a, b, t) => a + (b - a) * t
 
@@ -40,7 +41,7 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
 }`
 const fragment = /* glsl */`
-uniform sampler2D uArt, uMap; uniform float uTime, uCharge, uShow, uSway;
+uniform sampler2D uArt, uMap; uniform float uTime, uCharge, uShow, uSway, uDim;
 varying vec2 vUv;
 void main() {
   vec3 map = texture2D(uMap, vUv).rgb;
@@ -60,7 +61,7 @@ void main() {
   col += art * pulse * 4. + vec3(.05, .5, .26) * pulse * map.b * .5;
   float front = exp(-cut * cut * 900.) * step(uShow, .995);
   col += (art * 3. + vec3(.12, .8, .42) * map.b) * front;
-  gl_FragColor = vec4(col * whole, clamp(map.b, 0., 1.) * whole);
+  gl_FragColor = vec4(col * whole * uDim, clamp(map.b, 0., 1.) * whole);
 }`
 
 export function createDragon(art, map, anisotropy = 8) {
@@ -74,7 +75,7 @@ export function createDragon(art, map, anisotropy = 8) {
   }
   const uniforms = {
     uArt: { value: texture(art, true) }, uMap: { value: texture(map) }, uTime: clock, uCharge: charge,
-    uShow: { value: 1 }, uSway: { value: 1 }, uSwell: { value: 1 }, uRelief: { value: 1 }, uGaze: { value: new THREE.Vector2() },
+    uShow: { value: 1 }, uDim: { value: 1 }, uSway: { value: 1 }, uSwell: { value: 1 }, uRelief: { value: 1 }, uGaze: { value: new THREE.Vector2() },
   }
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 110, 110), new THREE.ShaderMaterial({
     uniforms, vertexShader: vertex, fragmentShader: fragment, side: THREE.DoubleSide, transparent: true, depthWrite: false,
@@ -99,6 +100,7 @@ export function createDragon(art, map, anisotropy = 8) {
     group.position.set(mix(a.p[0], b.p[0], k), mix(a.p[1], b.p[1], k) + flight * 2.65, mix(a.p[2], b.p[2], k))
     group.rotation.set(flight * -.16, Math.sin(time * .33) * .05 * idle + x * .1, mix(a.turn, b.turn, k) + Math.sin(time * .5) * .012 * idle + flight * .1)
     group.scale.setScalar(mix(a.size, b.size, k))
+    uniforms.uDim.value = mix(a.dim, b.dim, k)
     uniforms.uRelief.value = mix(a.relief, b.relief, k)
     uniforms.uSway.value = idle
     uniforms.uSwell.value = idle * (1 + flight * 3)

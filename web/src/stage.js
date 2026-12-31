@@ -7,7 +7,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { clock, charge, environment } from './glass.js'
 import { createDragon } from './dragon.js'
 import { createPhone } from './phone.js'
-import { createTv } from './tv.js'
+import { createTv, PHOTO, QUERY } from './tv.js'
 import { createFloor, createMotes } from './floor.js'
 
 const TAU = Math.PI * 2
@@ -17,32 +17,41 @@ const outQuint = t => 1 - Math.pow(1 - clamp(t), 5)
 const outCubic = t => 1 - Math.pow(1 - clamp(t), 3)
 
 // One art-directed composition per chapter. `n` overrides it on narrow screens.
+// `shift` moves the picture on the page: right and up are positive.
+const TVZ = -3.5
+const show = { cam: [0, 1, 10], look: [0, .5, -3], fov: 36, shift: [-.035, -.15], tv: 1, tvY: .75, explode: 0, glow: .55, pool: [0, -1.6], row: 0, screen: 'remote' }
+const tall = { cam: [0, 2.7, 11.4], look: [0, .1, -3], fov: 53, shift: [0, -.045] }
 const poses = [
   { // Your TV. One remote.
-    cam: [0, .2, 9.6], look: [0, .08, 0], fov: 30.5, shift: [.232, -.015], phone: [.12, .03, 0], rot: [-.05, -.36, -.17],
-    explode: 0, tv: 0, tvY: -5.5, glow: 1, pool: [0, 0],
-    n: { fov: 48, shift: [0, -.2], cam: [0, .3, 9.6], phone: [.26, .03, 0] },
+    cam: [0, .25, 9.6], look: [0, .05, 0], fov: 28, shift: [0, -.165], phone: [.13, .05, 0], rot: [-.04, -.26, -.07],
+    explode: 0, tv: 0, tvY: -5.5, glow: 1, pool: [0, 0], row: 0, screen: 'remote',
+    n: { fov: 44, shift: [0, -.05] },
   },
-  { // Type it. Cast it. Switch it.
-    cam: [.6, .1, 8.8], look: [0, .06, 0], fov: 38, shift: [-.275, -.02], phone: [0, .02, .3], rot: [-.03, .34, -.06],
-    explode: 0, tv: 0, tvY: -5.5, glow: .8, pool: [0, .2],
-    n: { fov: 51, shift: [0, .2], phone: [.2, .02, .3] },
+  { ...show, phone: [3.05, .02, .5], rot: [-.03, -.4, .04], screen: 'keyboard', // Type it.
+    n: { ...tall, phone: [.78, -.2, 2.3], rot: [-.1, -.28, .05] } },
+  { ...show, phone: [-3.05, .02, .5], rot: [-.03, .42, -.04], screen: 'cast', shift: [.035, -.15], // Cast it.
+    n: { ...tall, phone: [-.78, -.2, 2.3], rot: [-.1, .28, -.05] } },
+  { ...show, cam: [0, 1.25, 11], phone: [2.95, -.05, 1.1], rot: [-.03, -.36, .04], screen: 'saved', row: 1, // Switch it.
+    n: { ...tall, phone: [.78, -.2, 2.3], rot: [-.1, -.28, .05] } },
+  { ...show, cam: [.4, 1.5, 9.8], phone: [2.85, .42, .9], rot: [-.5, -.42, -.05], explode: 1, shift: [-.05, -.145], pool: [1.6, .6], // Right under your thumb.
+    n: { ...tall, cam: [0, 3, 11.4], phone: [.1, -.15, 2.6], rot: [-.62, -.2, -.04] } },
+  { // A remote app without the catch.
+    cam: [0, .2, 10.4], look: [0, 0, 0], fov: 28, shift: [0, -.02], phone: [0, 0, 0], rot: [-.02, .3, 0],
+    explode: 0, tv: 0, tvY: -5.5, glow: .5, pool: [0, 0], row: 0, screen: 'remote', n: { fov: 38 },
   },
-  { // Right under your thumb.
-    cam: [-3.1, 1.75, 8.3], look: [.1, .55, -2.6], fov: 37, shift: [.21, -.02], phone: [.15, .12, 1.3], rot: [-.62, -.5, -.1],
-    explode: 1, tv: 1, tvY: .75, glow: .6, pool: [.3, 1],
-    n: { cam: [-1.5, 2.2, 10.4], look: [.05, .55, -2.6], fov: 54, shift: [.02, .175], phone: [.35, -.2, 1.9], rot: [-.66, -.3, -.06] },
+  { ...show, cam: [0, .95, 9.6], phone: [0, -6, 1], rot: [0, 0, 0], fov: 47, shift: [0, -.022], // Find your TV.
+    n: { ...tall, cam: [0, 1, 13], phone: [0, -6, 1], shift: [0, .085] } },
+  { ...show, phone: [3.05, .02, .5], rot: [-.03, -.4, .04], fov: 47, shift: [-.035, -.015], screen: 'saved', // Get connected.
+    n: { ...tall, phone: [.78, -.2, 2.3], rot: [-.1, -.28, .05], shift: [0, .05] } },
+  { // Get the remote.
+    cam: [0, .1, 9.6], look: [0, .05, 0], fov: 28, shift: [0, -.165], phone: [.13, .05, 0], rot: [-.04, .24, -.05],
+    explode: 0, tv: 0, tvY: -5.5, glow: 1, pool: [0, 0], row: 0, screen: 'remote',
+    n: { fov: 44, shift: [0, -.05] },
   },
-  { // Find your TV.
-    cam: [1.9, 1, 4.4], look: [-.1, 1.5, -8], fov: 35, shift: [-.23, -.01], phone: [0, -5.4, -.3], rot: [0, .4, 0],
-    explode: 0, tv: 1, tvY: .75, glow: .55, pool: [0, -7],
-    n: { cam: [.8, 1.3, 7.4], look: [0, 1.5, -8], fov: 56, shift: [0, .22] },
-  },
-  { // Get connected.
-    cam: [-.8, .75, 8.2], look: [-.2, .4, 0], fov: 34, shift: [-.235, -.01], phone: [.55, -.05, -.3], rot: [-.03, -.42, -.1],
-    explode: 0, tv: .8, tvY: .75, glow: 1, pool: [0, .3],
-    n: { fov: 51, shift: [0, .22], cam: [-.4, .8, 9], phone: [.35, -.05, -.3] },
-  },
+]
+export const AT = { type: 1, cast: 2, swap: 3, pad: 4, why: 5, compatibility: 6, setup: 7, download: 8 }
+const rooms = [ // The names shown in the app's own Saved TVs screen
+  { name: 'Living room', brand: 'BRAVIA', hue: 158 }, { name: 'Bedroom', brand: 'Google TV', hue: 212 }, { name: 'Kitchen', brand: 'Samsung', hue: 28 },
 ]
 
 const Grade = {
@@ -53,7 +62,7 @@ const Grade = {
     void main(){
       vec2 c = vUv - .5; float r = dot(c, c);
       vec3 col = texture2D(tDiffuse, vUv).rgb;
-      col *= 1. - smoothstep(.12, .75, r) * .75;
+      col = min(col, vec3(6.)) * (1. - smoothstep(.12, .75, r) * .75);
       col += vec3(.1, 1., .5) * uFlash * exp(-r * 9.) * .07;
       col += (h(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * .0045;
       gl_FragColor = vec4(max(col, 0.), 1.);
@@ -81,9 +90,22 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
   const dragon = createDragon(images.dragon, images.map)
   const phone = createPhone(images, renderer.capabilities.getMaxAnisotropy())
   const tv = createTv(renderer.capabilities.getMaxAnisotropy())
-  tv.group.position.set(0, .75, -8)
+  Object.assign(tv.state, rooms[0])
+  const sets = [tv, ...rooms.slice(1).map((room, i) => {
+    const other = createTv(4, { stand: i ? 'feet' : 'blade', detail: small ? .6 : 1, light: false })
+    Object.assign(other.state, room, { mode: 'named' })
+    scene.add(other.group)
+    return other
+  })]
+  // The photo in flight between the two screens
+  const photo = new THREE.CanvasTexture(PHOTO)
+  photo.colorSpace = THREE.SRGBColorSpace
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(1, .5625, 40, 1), new THREE.MeshBasicMaterial({ map: photo, side: THREE.DoubleSide }))
+  const flat = card.geometry.attributes.position.array.slice()
+  card.visible = false
+  scene.add(card)
   const floor = createFloor(!small, [768, 432])
-  const motes = createMotes(small ? 90 : 210)
+  const motes = createMotes(small ? 36 : 70)
   scene.add(dragon.group, phone.group, tv.group, floor, motes)
   // The mirror is drawn before the multisampled pass, never nested inside it.
   const reflect = small ? null : floor.onBeforeRender
@@ -123,8 +145,8 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
     motes.material.uniforms.uSize.value = height * ratio / 420
   }
 
-  const view = { at: 0, want: 0, intro: 0, calm: false, x: 0, y: 0, px: 0, py: 0, skip: false }
-  const look = new THREE.Vector3(), eye = new THREE.Vector3(), point = new THREE.Vector3()
+  const view = { at: 0, want: 0, intro: 0, calm: false, x: 0, y: 0, px: 0, py: 0, skip: false, locals: poses.map(() => 0), wantLocals: poses.map(() => 0) }
+  const look = new THREE.Vector3(), eye = new THREE.Vector3(), spot = new THREE.Vector3(), turn = new THREE.Quaternion(), rest = new THREE.Quaternion(), point = new THREE.Vector3()
   const pick = (i, k) => (narrow && poses[i].n && poses[i].n[k] !== undefined ? poses[i].n[k] : poses[i][k])
   let time = 4, pulse = null
   const waiting = []
@@ -133,6 +155,54 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
     const i = Math.min(poses.length - 2, Math.floor(view.at)), t = smooth(view.at - i)
     const a = pick(i, k), b = pick(i + 1, k)
     return Array.isArray(a) ? a.map((v, j) => v + (b[j] - v) * t) : a + (b - a) * t
+  }
+
+  // Each scene's own progress: 0 before it starts, 1 once passed.
+  const during = i => view.locals[i]
+  function carousel(dt) {
+    const row = blend('row')
+    const steps = during(AT.swap) * 2.999, whole = Math.floor(steps)
+    let c = view.calm ? 0 : view.at > AT.swap + .5 ? 3 : Math.min(2, whole + smooth((steps - whole - .55) / .45))
+    if (!view.calm && view.at > AT.swap && view.at < AT.swap + .5) c = 2 + smooth((view.at - AT.swap) * 2)
+    sets.forEach((set, i) => {
+      const rel = ((i - c + 4.5) % 3) - 1.5, away = Math.abs(rel)
+      const extra = i > 0
+      if (extra) set.group.visible = row > .01
+      const keep = row > .01 ? rel : 0
+      set.group.position.set(keep * 7.1 * (extra ? 1 : row), (extra ? .75 - (1 - row) * 6.5 : blend('tvY')), TVZ - away * 2.6 * row)
+      set.group.rotation.y = -keep * .5 * row
+      if (extra) { set.state.on = row * (1 - away * .62); set.update(dt, view.calm) }
+    })
+    return smooth((blend('tv') - .55) * 2.4) * (1 - Math.min(1, Math.abs(((4.5 - c) % 3) - 1.5)) * .62 * row)
+  }
+  function throwPhoto() {
+    const q = view.at > AT.cast - .5 && view.at < AT.cast + .5 && !view.calm ? smooth((during(AT.cast) - .08) / .5) : 0
+    card.visible = q > .001 && q < .999
+    if (!card.visible) return
+    phone.group.updateMatrixWorld()
+    point.set(0, .15, .04).applyMatrix4(phone.group.matrixWorld)
+    spot.copy(tv.group.position); spot.z += .03
+    card.position.lerpVectors(point, spot, q)
+    card.position.y += Math.sin(q * Math.PI) * .75
+    card.position.z += Math.sin(q * Math.PI) * 1.5
+    phone.group.getWorldQuaternion(turn)
+    card.quaternion.slerpQuaternions(turn, rest, smooth(q * 1.15))
+    card.rotateY(Math.sin(q * Math.PI) * -.35)
+    card.scale.setScalar(1.02 + (6.4 - 1.02) * Math.pow(q, 1.35))
+    const array = card.geometry.attributes.position.array, bend = Math.sin(q * Math.PI) * .13
+    for (let i = 0; i < array.length; i += 3) array[i + 2] = flat[i + 2] + (Math.cos(flat[i] * 6.2 + q * 5) - .5) * bend
+    card.geometry.attributes.position.needsUpdate = true
+  }
+  // What the television shows follows the story, except where a visitor chooses.
+  function programme() {
+    const near = Math.round(view.at)
+    if (near === AT.type) tv.type(clamp((during(AT.type) - .06) / .8) * QUERY.length)
+    else if (near === AT.cast) tv.show(view.calm || during(AT.cast) > .575 ? 'photo' : 'home')
+    else if (near === AT.swap) tv.show('named')
+    else if (near === AT.setup) tv.show(during(AT.setup) < .34 && !view.calm ? 'off' : during(AT.setup) < .67 && !view.calm ? 'sony' : 'ready')
+    else if (near === AT.pad) { if (view.shown !== near) tv.show('home') }
+    else if (near === AT.compatibility) { if (view.shown !== near) tv.show(view.brand || 'sony') }
+    view.shown = near
   }
 
   function pose(dt) {
@@ -159,20 +229,30 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
     camera.updateMatrixWorld()
 
     const p = blend('phone'), r = blend('rot')
+    // One slow full turn beside the comparison, showing the back and edges.
+    const spin = view.calm ? 0 : view.at > AT.why - 1 && view.at < AT.why + 1 ? smooth(view.at - AT.why + 1) * TAU * during(AT.why) : 0
     phone.group.position.set(p[0], p[1] - (1 - outQuint((intro - .16) / .72)) * 3.9 + Math.sin(time * .8) * .035 * drift, p[2])
     phone.group.rotation.set(
       r[0] - view.py * .06 + Math.sin(time * .6) * .012 * drift,
-      r[1] - (1 - settle) * TAU * 1.25 + view.px * .13,
+      r[1] - (1 - settle) * TAU * 1.25 + view.px * .13 + spin,
       r[2] + (1 - settle) * .5, 'YXZ')
-    phone.group.visible = view.at < 2.98 || view.at > 3.02
+    phone.group.visible = p[1] > -5.4
     phone.state.explode = blend('explode')
+    key.intensity = 1.7 - phone.state.explode * 1.7 // no hot spot on the tilted glass
+    const index = Math.min(poses.length - 2, Math.floor(view.at))
+    Object.assign(phone.state, { from: poses[index].screen, to: poses[index + 1].screen, mix: smooth((view.at - index - .3) / .4) })
     phone.state.light = .15 + .85 * smooth((intro - .42) / .2)
     phone.update(dt)
 
+    programme()
     tv.group.visible = blend('tv') > .01
-    tv.state.on = smooth((blend('tv') - .55) * 2.4)
-    tv.group.position.y = blend('tvY')
+    tv.state.on = carousel(dt)
     tv.update(dt, view.calm)
+    throwPhoto()
+    // Light sweeps slowly across metal and glass.
+    scene.environmentRotation.y = Math.sin(time * .16) * .55 * drift
+    const flying = card.visible ? 1 - smooth((during(AT.cast) - .08) / .5) : 0
+    if (!pulse) charge.value = flying
 
     dragon.update({ at: view.at, intro, calm: view.calm, narrow, x: view.px, y: view.py })
 
@@ -181,7 +261,7 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
     const pool = blend('pool')
     u.uCentre.value.set(pool[0], pool[1])
     motes.material.uniforms.uShow.value = smooth(intro * 1.6 - .4)
-    grade.uniforms.uFlash.value = Math.exp(-Math.pow((intro - .52) * 11, 2)) * 1.4
+    grade.uniforms.uFlash.value = intro < 1 ? Math.exp(-Math.pow((intro - .52) * 11, 2)) * 1.4 : 0
 
     if (pulse) {
       pulse.t += dt / .62
@@ -192,7 +272,7 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
   }
 
   function anchors() {
-    if (view.at < 1.7 || view.at > 2.35) return
+    if (Math.abs(view.at - AT.pad) > .4) return
     phone.group.updateMatrixWorld()
     const list = {}
     for (const [name, get] of Object.entries(phone.anchors)) {
@@ -224,12 +304,13 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
 
   function frame(dt) {
     const slow = Math.min(dt, .05)
-    if (view.calm) { view.at = Math.round(view.want); view.intro = 1; view.px = view.py = 0 }
+    if (view.calm) { view.at = Math.round(view.want); view.locals.fill(1); view.intro = 1; view.px = view.py = 0 }
     else {
       time += slow
       const k = 1 - Math.exp(-slow * 5.5)
       view.at += (view.want - view.at) * k
       if (Math.abs(view.want - view.at) < .0004) view.at = view.want
+      view.locals.forEach((v, i) => { view.locals[i] = v + (view.wantLocals[i] - v) * (1 - Math.exp(-slow * 7)) })
       view.px += (view.x - view.px) * (1 - Math.exp(-slow * 3))
       view.py += (view.y - view.py) * (1 - Math.exp(-slow * 3))
       if (view.intro < 1) view.intro = Math.min(1, view.intro + slow / (view.skip || view.want > .04 ? .7 : 4.2))
@@ -257,6 +338,6 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
     view, frame, resize, press, tv, ready,
     get narrow() { return narrow },
     settled: () => view.intro >= 1 && view.at === view.want,
-    quality: () => ({ tv: { mode: tv.state.mode, x: tv.state.x, y: tv.state.y, open: tv.state.wantOpen }, gpu: renderer.getContext().getParameter(renderer.getContext().RENDERER), ratio, small, samples: composer.readBuffer.samples, frame: last, mirror: floor.material.uniforms.uMirror.value }),
+    quality: () => ({ at: +view.at.toFixed(2), local: +(view.locals[Math.round(view.at)] ?? 0).toFixed(2), tv: { mode: tv.state.mode, x: tv.state.x, y: tv.state.y, open: tv.state.wantOpen }, gpu: renderer.getContext().getParameter(renderer.getContext().RENDERER), ratio, small, samples: composer.readBuffer.samples, frame: last, mirror: floor.material.uniforms.uMirror.value }),
   }
 }

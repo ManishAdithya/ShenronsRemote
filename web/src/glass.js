@@ -90,13 +90,40 @@ export function jade({ back = false, alpha = 1, glow = 0,
 }
 
 // Sample screen images half a mip level sharper than the default, so small text stays readable.
-export function crisp(material) {
+// `swap` adds a second screen that wipes in from the bottom edge.
+export function crisp(material, swap) {
+  if (swap) material.customProgramCacheKey = () => 'swap'
   material.onBeforeCompile = shader => {
+    if (swap) {
+      Object.assign(shader.uniforms, swap)
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform sampler2D uNext; uniform float uMix;')
+        .replace('#include <emissivemap_fragment>', `
+          float edge = uMix * 1.16 - .08, up = vEmissiveMapUv.y + sin(vEmissiveMapUv.x * 3.1416) * -.035;
+          float over = 1. - smoothstep(edge - .012, edge + .012, up);
+          vec2 slide = vec2(0., (1. - uMix) * .1);
+          vec3 seen = mix(texture2D(emissiveMap, vEmissiveMapUv, -.6).rgb * (1. - uMix * .55), texture2D(uNext, vEmissiveMapUv + slide, -.6).rgb, over);
+          seen += vec3(.12, 1., .55) * exp(-abs(up - edge) * 85.) * sin(uMix * 3.1416) * 1.5;
+          totalEmissiveRadiance *= seen;`)
+      return
+    }
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <emissivemap_fragment>', THREE.ShaderChunk.emissivemap_fragment.replace('vEmissiveMapUv )', 'vEmissiveMapUv, -.6 )'))
       .replace('#include <map_fragment>', THREE.ShaderChunk.map_fragment.replace('vMapUv )', 'vMapUv, -.6 )'))
   }
   return material
+}
+
+// Front glass of a television: only the studio's reflection, added over the picture.
+export function sheen(strength = .1) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uTime: clock }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: 'varying vec3 vP, vN; void main(){ vec4 w = modelMatrix * vec4(position,1.); vP = w.xyz; vN = mat3(modelMatrix) * normal; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: `uniform float uTime; varying vec3 vP, vN; ${studio}
+      void main(){ vec3 n = normalize(vN), v = normalize(cameraPosition - vP); float f = .35 + 2.4 * pow(1. - clamp(dot(n, v), 0., 1.), 3.);
+      float t = sin(uTime * .16) * .4; vec3 r = reflect(-v, n); r.xz = mat2(cos(t), sin(t), -sin(t), cos(t)) * r.xz;
+      gl_FragColor = vec4(studioLight(r) * f * ${strength.toFixed(3)}, 1.); }`,
+  })
 }
 
 // Same studio as real geometry, prefiltered for the physically based materials.

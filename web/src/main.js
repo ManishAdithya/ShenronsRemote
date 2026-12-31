@@ -1,4 +1,4 @@
-import { createStage } from './stage.js'
+import { createStage, AT } from './stage.js'
 
 const get = s => document.querySelector(s)
 const all = s => [...document.querySelectorAll(s)]
@@ -38,19 +38,18 @@ root.classList.add('js')
 
 // --- Scroll story ------------------------------------------------------------
 let stage = null, still = reduce.matches, spots = [], running = 0, last = 0
-const steps = all('.tools li')
-const why = get('#why')
-const texts = chapters.map(c => c.querySelector('.text'))
+const pads = chapters.map(c => c.querySelector('.pane'))
+const steps = all('#setup li'), rooms = all('.rooms li')
 
 function measure() {
   const y = scrollY, h = innerHeight
   spots = chapters.map((el, i) => {
-    const box = el.getBoundingClientRect()
-    return { from: i ? box.top + y - h * .12 : 0, to: Math.max(i ? box.top + y - h * .12 : 0, box.bottom + y - h * (i ? 1 : .93)) }
+    const box = el.getBoundingClientRect(), from = i ? box.top + y - (el.id === 'why' ? h * .12 : 0) : 0
+    return { from, to: Math.max(from, box.bottom + y - h * (i ? 1 : .97)) }
   })
 }
 function story() {
-  const y = scrollY
+  const y = scrollY, h = innerHeight
   let at = spots.length - 1
   for (let i = 0; i < spots.length; i++) {
     if (y <= spots[i].to) {
@@ -58,37 +57,37 @@ function story() {
       break
     }
   }
-  // Pinned text bows out before it can slide over the scene.
-  if (stage) for (const i of [1, 2]) texts[i].style.opacity = clamp(1 - (y - spots[i].to) / (innerHeight * .3)).toFixed(3)
-  const s = spots[1], q = clamp((y - s.from) / Math.max(1, s.to - s.from)) * 3
-  const step = Math.min(2, Math.floor(q))
-  steps.forEach((li, i) => { li.classList.toggle('on', i === step); li.style.setProperty('--fill', clamp(q - i)) })
-  header.classList.toggle('stuck', y > 40)
+  const locals = spots.map(s => clamp((y - s.from) / Math.max(1, s.to - s.from)))
+  // Pinned words arrive and leave with the camera move, one line after the other.
+  if (stage) pads.forEach((pane, i) => {
+    if (!pane) return
+    const s = spots[i], shown = still ? 1 : clamp(1 - Math.max(s.from - y, (y - s.to) * 1.5) / (h * .42))
+    pane.style.setProperty('--show', shown.toFixed(3))
+    pane.style.setProperty('--way', y > s.to ? -1 : 1)
+  })
+  if (stage) get('.hero .bar').style.opacity = still ? 1 : clamp(1 - y / (h * .3)).toFixed(3)
   const near = Math.round(at)
-  const box = why.getBoundingClientRect(), half = innerHeight / 2
-  const section = box.top < half && box.bottom > half ? 'why' : near === 2 ? 'tools' : chapters[near].id
+  const third = v => still ? 2 : Math.min(2, Math.floor(v * 3))
+  steps.forEach((li, i) => { li.classList.toggle('on', i <= third(locals[AT.setup])); li.classList.toggle('now', i === third(locals[AT.setup])); li.style.setProperty('--fill', still ? 1 : clamp(locals[AT.setup] * 3 - i).toFixed(3)) })
+  rooms.forEach((li, i) => li.classList.toggle('on', i === (still ? 0 : Math.min(2, Math.floor(locals[AT.swap] * 3 + .22)))))
+  header.classList.toggle('stuck', y > 40)
+  root.dataset.scene = chapters[near].id
+  const id = chapters[near].id, section = ['cast', 'switch', 'try'].includes(id) ? 'tools' : id
   for (const a of nav.querySelectorAll('a')) {
     if (a.hash === '#' + section) a.setAttribute('aria-current', 'true')
     else a.removeAttribute('aria-current')
   }
-  root.style.setProperty('--veil', clamp(1 - 2 * Math.min(at, Math.abs(at - 2))))
-  return { at, near }
+  return { at, near, locals }
 }
 const header = get('header')
 
-let shown = -1
 function sync() {
   if (!spots.length) return
   const s = story()
   if (!stage) return
   stage.view.want = s.at
-  if (s.near !== shown) { shown = s.near; tvMode() }
+  stage.view.wantLocals = s.locals
   if (still) calmFrame()
-}
-function tvMode() {
-  if (!stage) return
-  if (shown === 3) stage.tv.show(get('#compatibility details[open]')?.dataset.tv || 'sony')
-  else stage.tv.show(shown === 4 ? 'ready' : 'home')
 }
 
 // Reduced or paused motion: cut between finished compositions.
@@ -151,13 +150,13 @@ pause.addEventListener('click', () => setStill(!still))
 reduce.addEventListener('change', () => setStill(reduce.matches))
 
 // --- Interactive pad ----------------------------------------------------------
-const dial = get('.dial'), pane = get('#features .pane'), output = get('.pad output')
+const dial = get('.dial'), pane = get('#try .pane'), output = get('#try output')
 const labels = { Up: 'Up', Down: 'Down', Left: 'Left', Right: 'Right', OK: 'OK' }
 let calm
 function press(name, button) {
   button.classList.add('hit')
   setTimeout(() => button.classList.remove('hit'), 260)
-  output.textContent = `${labels[name]} sent to the preview TV`
+  output.textContent = stage ? `${labels[name]} sent to the preview TV` : `${labels[name]} pressed`
   clearTimeout(calm)
   calm = setTimeout(() => { output.textContent = 'Preview only. It does not control a real TV.' }, 2600)
   if (stage) { stage.press(name); if (still) calmFrame(true) }
@@ -194,7 +193,11 @@ function onDial(list) {
 }
 
 for (const d of all('#compatibility details')) d.addEventListener('toggle', () => {
-  if (d.open && stage && shown === 3) { stage.tv.show(d.dataset.tv); stage.tv.flash(); if (still) calmFrame(true) }
+  if (!d.open || !stage) return
+  stage.view.brand = d.dataset.tv
+  if (Math.round(stage.view.want) !== AT.compatibility) return
+  stage.tv.show(d.dataset.tv); stage.tv.flash()
+  if (still) calmFrame(true)
 })
 
 // --- Boot ---------------------------------------------------------------------
@@ -210,8 +213,9 @@ function flat(reason) {
   stage = null
   root.classList.remove('live')
   root.classList.add('flat')
-  for (const el of [...dial.children, ...texts]) el.removeAttribute('style')
+  for (const el of [...dial.children, ...pads.filter(Boolean), get('.hero .bar')]) el.removeAttribute('style')
   pause.hidden = true
+  get('#try strong').textContent = 'Tap the pad.' // there is no preview TV without 3D
   measure(); sync()
 }
 async function boot() {
@@ -221,14 +225,14 @@ async function boot() {
   const probe = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true })
   if (!probe) return flat('no hardware WebGL 2')
   probe.getExtension('WEBGL_lose_context')?.loseContext()
-  const [remote, dragon, map] = await Promise.all(['screens/remote', 'dragon', 'dragon-map'].map(n => load(`assets/${n}.webp`)))
-  const made = createStage(canvas, { remote, dragon, map }, { onDial })
+  const [remote, dragon, map, keyboard, cast, saved] = await Promise.all(['screens/remote', 'dragon', 'dragon-map', 'screens/keyboard', 'screens/cast', 'screens/saved'].map(n => load(`assets/${n}.webp`)))
+  const made = createStage(canvas, { remote, dragon, map, keyboard, cast, saved }, { onDial })
   await made.ready
   stage = made
   if (location.hash === '#debug') window.__q = () => stage.quality()
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); flat('graphics context lost') })
   measure(); sync()
-  if (scrollY > innerHeight * .3) { stage.view.intro = 1; stage.view.at = stage.view.want }
+  if (scrollY > innerHeight * .3) { stage.view.intro = 1; stage.view.at = stage.view.want; stage.view.locals = [...stage.view.wantLocals] }
   setStill(still)
   root.classList.add('live')
 }
