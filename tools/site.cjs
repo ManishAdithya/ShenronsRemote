@@ -5,10 +5,10 @@ const http = require('node:http')
 const ip = process.argv[2] || '127.0.0.1'
 if(!/^(127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(ip)) throw Error('Use a private IPv4 address')
 const files = new Map(Object.entries({
-  '/index.html':'text/html; charset=utf-8','/style.css':'text/css','/motion.js':'text/javascript',
+  '/index.html':'text/html; charset=utf-8','/channels.html':'text/html; charset=utf-8','/style.css':'text/css','/motion.js':'text/javascript',
   '/assets/logo.webp':'image/webp','/assets/poster.webp':'image/webp','/assets/dragon.webp':'image/webp','/assets/dragon-map.webp':'image/webp','/assets/fonts/hanken-grotesk.woff2':'font/woff2',
   '/assets/screens/remote.webp':'image/webp','/assets/screens/keyboard.webp':'image/webp',
-  '/assets/screens/cast.webp':'image/webp','/assets/screens/saved.webp':'image/webp',
+  '/assets/screens/cast.webp':'image/webp','/assets/screens/saved.webp':'image/webp','/assets/screens/channels.webp':'image/webp',
   '/ShenronsRemote-2.4.apk':'application/vnd.android.package-archive'
 }))
 const server=http.createServer((req,res)=>{

@@ -6,7 +6,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { clock, charge, environment } from './glass.js'
 import { createDragon } from './dragon.js'
-import { createPhone } from './phone.js'
+import { createPhone, KEYPAD } from './phone.js'
 import { createTv, PHOTO, QUERY } from './tv.js'
 import { createFloor, createMotes } from './floor.js'
 
@@ -21,7 +21,7 @@ const outCubic = t => 1 - Math.pow(1 - clamp(t), 3)
 const TVZ = -3.5
 const show = { cam: [0, 1, 10], look: [0, .5, -3], fov: 36, shift: [-.035, -.15], tv: 1, tvY: .75, explode: 0, glow: .55, pool: [0, -1.6], row: 0, screen: 'remote' }
 const tall = { cam: [0, 2.7, 11.4], look: [0, .1, -3], fov: 53, shift: [0, -.045] }
-const poses = [
+const home = [
   { // Your TV. One remote.
     cam: [0, .25, 9.6], look: [0, .05, 0], fov: 28, shift: [0, -.165], phone: [.13, .05, 0], rot: [-.04, -.26, -.07],
     explode: 0, tv: 0, tvY: -5.5, glow: 1, pool: [0, 0], row: 0, screen: 'remote',
@@ -49,7 +49,20 @@ const poses = [
     n: { fov: 44, shift: [0, -.05] },
   },
 ]
-export const AT = { type: 1, cast: 2, swap: 3, pad: 4, why: 5, compatibility: 6, setup: 7, download: 8 }
+const channels = [
+  { ...home[0], screen: 'channels', cam: [0, .1, 12.4], shift: [0, -.12], n: { fov: 40, shift: [0, -.03] } }, // Change the channel.
+  { ...show, cam: [0, 1, 10], phone: [2.62, .56, 2.6], rot: [-.1, -.32, .03], shift: [-.03, -.16], screen: 'channels', // Press a number.
+    n: { ...tall, phone: [.44, 1.2, 6.25], rot: [-.2, -.12, .02] } },
+  { ...home[6], screen: 'channels' }, // Got a set-top box?
+  { ...home[7], screen: 'channels' }, // Pass the keys on.
+  { ...home[8], screen: 'channels', cam: [0, .1, 12.4], shift: [0, -.12], n: { fov: 40, shift: [0, -.03] } },
+]
+// Where each page's special scenes are. A scene the page does not have sits far off the route.
+const none = { type: -9, cast: -9, swap: -9, pad: -9, why: -9, picker: -9, setup: -9, steps: -9, keypad: -9, cec: -9 }
+export const routes = {
+  home: { poses: home, at: { ...none, type: 1, cast: 2, swap: 3, pad: 4, why: 5, picker: 6, setup: 7, steps: 7 }, pick: 'sony' },
+  channels: { poses: channels, at: { ...none, keypad: 1, picker: 2, cec: 3, steps: 3 }, pick: 'live' },
+}
 const rooms = [ // The names shown in the app's own Saved TVs screen
   { name: 'Living room', brand: 'BRAVIA', hue: 158 }, { name: 'Bedroom', brand: 'Google TV', hue: 212 }, { name: 'Kitchen', brand: 'Samsung', hue: 28 },
 ]
@@ -69,7 +82,8 @@ const Grade = {
     }`,
 }
 
-export function createStage(canvas, images, { onDial = () => {} } = {}) {
+export function createStage(canvas, images, { onDial = () => {}, page = 'home' } = {}) {
+  const { poses, at: AT, pick: firstPick } = routes[page]
   const small = matchMedia('(hover: none) and (pointer: coarse)').matches || Math.min(screen.width, screen.height) < 500
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
   if (!renderer.capabilities.isWebGL2) throw new Error('WebGL 2 is required')
@@ -87,7 +101,7 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
   scene.add(key, rim)
 
   const camera = new THREE.PerspectiveCamera(30, 1, .8, 70)
-  const dragon = createDragon(images.dragon, images.map)
+  const dragon = createDragon(images.dragon, images.map, page)
   const phone = createPhone(images, renderer.capabilities.getMaxAnisotropy())
   const tv = createTv(renderer.capabilities.getMaxAnisotropy())
   Object.assign(tv.state, rooms[0])
@@ -201,7 +215,9 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
     else if (near === AT.swap) tv.show('named')
     else if (near === AT.setup) tv.show(during(AT.setup) < .34 && !view.calm ? 'off' : during(AT.setup) < .67 && !view.calm ? 'sony' : 'ready')
     else if (near === AT.pad) { if (view.shown !== near) tv.show('home') }
-    else if (near === AT.compatibility) { if (view.shown !== near) tv.show(view.brand || 'sony') }
+    else if (near === AT.picker) { if (view.shown !== near) tv.show(view.brand || firstPick) }
+    else if (near === AT.keypad) { if (view.shown !== near) tv.show('live') }
+    else if (near === AT.cec) tv.show(view.calm || during(AT.cec) >= .67 ? 'cec' : during(AT.cec) < .34 ? 'boxmenu' : 'tuningkeys')
     view.shown = near
   }
 
@@ -271,7 +287,17 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
     }
   }
 
+  function keypad() {
+    phone.group.updateMatrixWorld()
+    const list = {}, flat = p => { point.set(...p).applyMatrix4(phone.group.matrixWorld).project(camera); return [(point.x * .5 + .5) * width, (.5 - point.y * .5) * height] }
+    for (const [name, box] of Object.entries(KEYPAD)) {
+      const [l, r, t, b] = [box.left, box.right, box.top, box.bottom].map(flat)
+      list[name] = [(l[0] + r[0]) / 2, (l[1] + r[1]) / 2, Math.hypot(r[0] - l[0], r[1] - l[1]), Math.hypot(b[0] - t[0], b[1] - t[1]), Math.atan2(r[1] - l[1], r[0] - l[0])]
+    }
+    onDial(list)
+  }
   function anchors() {
+    if (Math.abs(view.at - AT.keypad) < .4) return keypad()
     if (Math.abs(view.at - AT.pad) > .4) return
     phone.group.updateMatrixWorld()
     const list = {}
@@ -324,9 +350,10 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
   }
 
   function press(name) {
-    phone.press(name)
+    const tuner = AT.keypad > 0
+    if (!tuner) phone.press(name)
     let result = ''
-    const land = () => { result = tv.key(name); tv.flash() }
+    const land = () => { result = tuner ? tv.tune(name) : tv.key(name); tv.flash() }
     if (view.calm) land()
     else { waiting.splice(0).forEach(f => f()); waiting.push(land); pulse = { t: 0 } }
     return result
@@ -338,6 +365,6 @@ export function createStage(canvas, images, { onDial = () => {} } = {}) {
     view, frame, resize, press, tv, ready,
     get narrow() { return narrow },
     settled: () => view.intro >= 1 && view.at === view.want,
-    quality: () => ({ at: +view.at.toFixed(2), local: +(view.locals[Math.round(view.at)] ?? 0).toFixed(2), tv: { mode: tv.state.mode, x: tv.state.x, y: tv.state.y, open: tv.state.wantOpen }, gpu: renderer.getContext().getParameter(renderer.getContext().RENDERER), ratio, small, samples: composer.readBuffer.samples, frame: last, mirror: floor.material.uniforms.uMirror.value }),
+    quality: () => ({ at: +view.at.toFixed(2), local: +(view.locals[Math.round(view.at)] ?? 0).toFixed(2), tv: { mode: tv.state.mode, x: tv.state.x, y: tv.state.y, open: tv.state.wantOpen, channel: tv.state.channel, guide: tv.state.guide }, gpu: renderer.getContext().getParameter(renderer.getContext().RENDERER), ratio, small, samples: composer.readBuffer.samples, frame: last, mirror: floor.material.uniforms.uMirror.value }),
   }
 }

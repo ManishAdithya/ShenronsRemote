@@ -1,4 +1,4 @@
-// node test.mjs [story|sizes|fallback|load]: drives the built page like a visitor and exits non-zero if anything is broken.
+// node test.mjs [story|channels|sizes|fallback|load]: drives the built page like a visitor and exits non-zero if anything is broken.
 // The four parts are independent, so they can run side by side.
 import puppeteer from 'puppeteer-core'
 import http from 'node:http'
@@ -15,14 +15,14 @@ const launch = flags => puppeteer.launch({ executablePath: 'C:/Program Files/Goo
 const part = process.argv[2], run = name => !part || part === name
 let failed = 0
 const ok = (name, pass, note = '') => { if (!pass) failed++; console.log(pass ? 'ok  ' : 'FAIL', name, note) }
-const open = async (browser, w, h, { reduce, noScript } = {}) => {
+const open = async (browser, w, h, { reduce, noScript, at = '' } = {}) => {
   const page = await browser.newPage()
   page.errors = []
   page.on('pageerror', e => page.errors.push(e.message)); page.on('response', r => { if (r.status() >= 400) page.errors.push(r.status() + ' ' + r.url()) })
   await page.setViewport({ width: w, height: h, isMobile: w < 700, hasTouch: w < 700 })
   if (reduce) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
   if (noScript) await page.setJavaScriptEnabled(false)
-  await page.goto(base + '#debug')
+  await page.goto(base + at + '#debug')
   if (!noScript) await page.waitForSelector('html.ready, html.flat', { timeout: 40000 })
   return page
 }
@@ -69,6 +69,59 @@ try {
   }
   await page.click('#motion'); ok('Pause motion', await page.evaluate(() => document.documentElement.classList.contains('still')))
   ok('no errors', !page.errors.length, page.errors.join('; ')); await page.close()
+  }
+  if (run('channels')) {
+  const at = 'channels.html', page = await open(gpu, 1440, 900, { at })
+  await wait(1200)
+  const links = await page.$$eval('a[download]', a => a.map(x => x.getAttribute('href')))
+  ok('channels: three download links, all v2.4', links.length === 3 && links.every(l => l === 'ShenronsRemote-2.4.apk'))
+  const dead = await page.evaluate(async () => {
+    const bad = []
+    for (const a of document.querySelectorAll('a[href]:not([download])')) {
+      const u = new URL(a.href), doc = new DOMParser().parseFromString(await (await fetch(u.pathname)).text(), 'text/html')
+      if (!doc.title || (u.hash && !doc.getElementById(u.hash.slice(1)))) bad.push(a.getAttribute('href'))
+    }
+    return bad
+  })
+  ok('channels: every link has a target', !dead.length, dead.join(' '))
+  await goTo(page, '#try'); await wait(2200)
+  const covered = await page.evaluate(() => [...document.querySelectorAll('.keypad button')].filter(b => {
+    const r = b.getBoundingClientRect()
+    return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('button') !== b || r.bottom > innerHeight + 1
+  }).map(b => b.dataset.key))
+  ok('channels: all 15 keys reachable', !covered.length && (await page.$$('.keypad button')).length === 15, covered.join(' '))
+  for (const n of ['1', '0', '4']) await page.click(`[data-key="${n}"]`)
+  await wait(2400); ok('channels: typing 104 tunes 104', (await tv(page)).channel === 104)
+  await page.click('[data-key=Up]'); await wait(900); ok('channels: Ch + goes to 105', (await tv(page)).channel === 105)
+  await page.keyboard.press('7'); await page.click('[data-key=OK]'); await wait(900); ok('channels: keyboard digit and OK', (await tv(page)).channel === 7)
+  await page.click('[data-key=Guide]'); await wait(900); ok('channels: Guide opens', (await tv(page)).guide)
+  await page.click('[data-key=Back]'); await wait(900); ok('channels: Back closes the guide', !(await tv(page)).guide)
+  await goTo(page, '#box'); await wait(1800)
+  for (const k of ['android', 'cec', 'ignored', 'live']) {
+    await page.click(`[data-tv=${k}] summary`); await wait(700)
+    ok('channels: panel ' + k, (await tv(page)).mode === k && await page.$$eval('details[open]', d => d.length) === 1)
+  }
+  ok('channels: no errors', !page.errors.length, page.errors.join('; ')); await page.close()
+  for (const [w, h] of [[360, 740], [390, 844], [768, 1024], [1024, 768], [1280, 640], [1920, 1080]]) {
+    const p = await open(gpu, w, h, { at })
+    let wide = 0, least = 0
+    for (const s of ['#top', '#try', '#box', '#cec', '#download-app']) {
+      await goTo(p, s); await wait(s === '#try' ? 1600 : 160)
+      wide = Math.max(wide, await p.evaluate(w => document.documentElement.scrollWidth - w, w))
+      if (s === '#try') least = await p.$$eval('.keypad button', b => Math.min(...b.map(x => x.getBoundingClientRect().bottom > innerHeight + 1 ? 0 : Math.min(x.offsetWidth, x.offsetHeight))))
+    }
+    ok(`channels: ${w}x${h} fits, keys big enough`, wide <= 0 && least >= (w < 700 ? 32 : 24) && !p.errors.length, `${wide} ${least}px ${p.errors.join('; ')}`)
+    await p.close()
+  }
+  const calm = await open(gpu, 1440, 900, { reduce: true, at }), missing = new Set()
+  for (const s of ['#try', '#box', '#cec', '#download-app']) { await goTo(calm, s); await wait(300); (await hidden(calm)).forEach(t => missing.add(t)) }
+  ok('channels: reduced motion hides nothing', !missing.size, [...missing].join(' | '))
+  await goTo(calm, '#try'); await wait(500); await calm.click('[data-key="9"]'); await wait(1700)
+  ok('channels: keypad works with reduced motion', (await tv(calm)).channel === 9); await calm.close()
+  const flat = await open(plain, 1440, 900, { at }); await goTo(flat, '#try'); await wait(200); await flat.click('[data-key="5"]')
+  ok('channels: no-3D version works', await flat.evaluate(() => document.documentElement.classList.contains('flat') && document.querySelector('output').textContent === '5 pressed'))
+  const bare = await open(plain, 1440, 900, { noScript: true, at }); await wait(2500)
+  ok('channels: without scripts nothing is hidden', !(await hidden(bare)).length, (await hidden(bare)).join(' | '))
   }
   if (run('sizes')) {
   for (const [w, h] of [[360, 740], [390, 844], [768, 1024], [1024, 768], [1280, 640], [1920, 1080]]) {

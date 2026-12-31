@@ -1,6 +1,6 @@
 // node check.mjs <out-prefix> <w>x<h> <scene>[+progress] ...  e.g. node check.mjs shots/a 1440x900 0 1+.5 2+.9
 // Opens the built page once, visits each scene and saves a picture. Reports errors, overflow and frame rate.
-// REDUCE=1 tests reduced motion, NOGPU=1 the version without 3D. 2+1.5 is halfway to the next scene.
+// PAGE=channels.html opens the other page. REDUCE=1 tests reduced motion, NOGPU=1 the version without 3D. 2+1.5 is halfway to the next scene.
 import puppeteer from 'puppeteer-core'
 import http from 'node:http'
 import { readFile } from 'node:fs/promises'
@@ -20,7 +20,7 @@ try {
   page.on('response', r => { if (r.status() >= 400) console.log(r.status(), r.url()) })
   await page.setViewport({ width: w, height: h, isMobile: w < 700, hasTouch: w < 700 })
   if (process.env.REDUCE) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
-  await page.goto(`http://127.0.0.1:${server.address().port}/#debug`)
+  await page.goto(`http://127.0.0.1:${server.address().port}/${process.env.PAGE || ''}#debug`)
   await page.waitForSelector('html.ready, html.flat', { timeout: 40000 })
   const wait = ms => new Promise(r => setTimeout(r, ms))
   await wait(process.env.REDUCE || process.env.NOGPU ? 300 : 4600)

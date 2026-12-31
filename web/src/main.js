@@ -1,9 +1,10 @@
-import { createStage, AT } from './stage.js'
+import { createStage, routes } from './stage.js'
 
 const get = s => document.querySelector(s)
 const all = s => [...document.querySelectorAll(s)]
 const root = document.documentElement
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+const page = document.body.dataset.page || 'home', AT = routes[page].at
 const canvas = get('#stage')
 const chapters = all('[data-chapter]')
 const clamp = t => Math.min(1, Math.max(0, t))
@@ -39,7 +40,7 @@ root.classList.add('js')
 // --- Scroll story ------------------------------------------------------------
 let stage = null, still = reduce.matches, spots = [], running = 0, last = 0
 const pads = chapters.map(c => c.querySelector('.pane'))
-const steps = all('#setup li'), rooms = all('.rooms li')
+const steps = all('main ol li'), rooms = all('.rooms li')
 
 function measure() {
   const y = scrollY, h = innerHeight
@@ -68,12 +69,13 @@ function story() {
   if (stage) get('.hero .bar').style.opacity = still ? 1 : clamp(1 - y / (h * .3)).toFixed(3)
   const near = Math.round(at)
   const third = v => still ? 2 : Math.min(2, Math.floor(v * 3))
-  steps.forEach((li, i) => { li.classList.toggle('on', i <= third(locals[AT.setup])); li.classList.toggle('now', i === third(locals[AT.setup])); li.style.setProperty('--fill', still ? 1 : clamp(locals[AT.setup] * 3 - i).toFixed(3)) })
+  steps.forEach((li, i) => { li.classList.toggle('on', i <= third(locals[AT.steps])); li.classList.toggle('now', i === third(locals[AT.steps])); li.style.setProperty('--fill', still ? 1 : clamp(locals[AT.steps] * 3 - i).toFixed(3)) })
   rooms.forEach((li, i) => li.classList.toggle('on', i === (still ? 0 : Math.min(2, Math.floor(locals[AT.swap] * 3 + .22)))))
   header.classList.toggle('stuck', y > 40)
   root.dataset.scene = chapters[near].id
   const id = chapters[near].id, section = ['cast', 'switch', 'try'].includes(id) ? 'tools' : id
   for (const a of nav.querySelectorAll('a')) {
+    if (!a.hash || a.pathname !== location.pathname) continue // links to the other page
     if (a.hash === '#' + section) a.setAttribute('aria-current', 'true')
     else a.removeAttribute('aria-current')
   }
@@ -151,15 +153,15 @@ reduce.addEventListener('change', () => setStill(reduce.matches))
 
 // --- Interactive pad ----------------------------------------------------------
 const dial = get('.dial'), pane = get('#try .pane'), output = get('#try output')
-const labels = { Up: 'Up', Down: 'Down', Left: 'Left', Right: 'Right', OK: 'OK' }
 let calm
 function press(name, button) {
   button.classList.add('hit')
   setTimeout(() => button.classList.remove('hit'), 260)
-  output.textContent = stage ? `${labels[name]} sent to the preview TV` : `${labels[name]} pressed`
+  const label = button.getAttribute('aria-label') || button.textContent.trim()
+  output.textContent = stage ? `${label} sent to the preview TV` : `${label} pressed`
   clearTimeout(calm)
   calm = setTimeout(() => { output.textContent = 'Preview only. It does not control a real TV.' }, 2600)
-  if (stage) { stage.press(name); if (still) calmFrame(true) }
+  if (stage) { stage.press(name); if (still) { calmFrame(true); if (AT.keypad > 0) setTimeout(() => { if (stage && still) calmFrame(true) }, 1400) } }
   navigator.vibrate?.(12)
 }
 let repeat
@@ -169,14 +171,14 @@ for (const b of dial.querySelectorAll('button')) {
   let held = false
   b.addEventListener('pointerdown', () => {
     held = false; stop()
-    if (name !== 'OK') repeat = setTimeout(() => { held = true; press(name, b); repeat = setInterval(() => press(name, b), 330) }, 480)
+    if (/^(Up|Down|Left|Right)$/.test(name)) repeat = setTimeout(() => { held = true; press(name, b); repeat = setInterval(() => press(name, b), 330) }, 480)
   })
   for (const type of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(type, stop)
   b.addEventListener('contextmenu', e => e.preventDefault())
   b.addEventListener('click', () => { if (!held) press(name, b); held = false })
 }
 dial.addEventListener('keydown', e => {
-  const name = e.key.startsWith('Arrow') && e.key.slice(5)
+  const name = e.key.startsWith('Arrow') ? e.key.slice(5) : /^\d$/.test(e.key) && e.key
   const b = name && dial.querySelector(`[data-key="${name}"]`)
   if (!b) return
   e.preventDefault()
@@ -186,16 +188,20 @@ dial.addEventListener('keydown', e => {
 function onDial(list) {
   const { top, left } = pane.getBoundingClientRect()
   for (const b of dial.children) {
-    const [x, y, size] = list[b.dataset.key]
+    const [x, y, size, tall, angle] = list[b.dataset.key]
+    if (tall) { // a key on the Channels sheet, turned with the phone
+      b.style.cssText = `width:${size.toFixed(1)}px;height:${tall.toFixed(1)}px;transform:translate(${(x - size / 2 - left).toFixed(1)}px,${(y - tall / 2 - top).toFixed(1)}px) rotate(${angle.toFixed(3)}rad)`
+      continue
+    }
     const s = Math.max(44, size * (b.dataset.key === 'OK' ? 1.35 : 1))
     b.style.cssText = `width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;transform:translate(${(x - s / 2 - left).toFixed(1)}px,${(y - s / 2 - top).toFixed(1)}px)`
   }
 }
 
-for (const d of all('#compatibility details')) d.addEventListener('toggle', () => {
+for (const d of all('.brands details')) d.addEventListener('toggle', () => {
   if (!d.open || !stage) return
   stage.view.brand = d.dataset.tv
-  if (Math.round(stage.view.want) !== AT.compatibility) return
+  if (Math.round(stage.view.want) !== AT.picker) return
   stage.tv.show(d.dataset.tv); stage.tv.flash()
   if (still) calmFrame(true)
 })
@@ -215,7 +221,7 @@ function flat(reason) {
   root.classList.add('flat')
   for (const el of [...dial.children, ...pads.filter(Boolean), get('.hero .bar')]) el.removeAttribute('style')
   pause.hidden = true
-  get('#try strong').textContent = 'Tap the pad.' // there is no preview TV without 3D
+  get('#try strong').textContent = AT.keypad > 0 ? 'Tap a key.' : 'Tap the pad.' // there is no preview TV without 3D
   measure(); sync()
 }
 async function boot() {
@@ -225,8 +231,9 @@ async function boot() {
   const probe = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true })
   if (!probe) return flat('no hardware WebGL 2')
   probe.getExtension('WEBGL_lose_context')?.loseContext()
-  const [remote, dragon, map, keyboard, cast, saved] = await Promise.all(['screens/remote', 'dragon', 'dragon-map', 'screens/keyboard', 'screens/cast', 'screens/saved'].map(n => load(`assets/${n}.webp`)))
-  const made = createStage(canvas, { remote, dragon, map, keyboard, cast, saved }, { onDial })
+  const names = ['remote', ...(page === 'channels' ? ['channels'] : ['keyboard', 'cast', 'saved'])]
+  const [dragon, map, ...shots] = await Promise.all(['dragon', 'dragon-map', ...names.map(n => 'screens/' + n)].map(n => load(`assets/${n}.webp`)))
+  const made = createStage(canvas, { dragon, map, ...Object.fromEntries(names.map((n, i) => [n, shots[i]])) }, { onDial, page })
   await made.ready
   // The pictures are already up on a very slow connection: no second entrance, and no layout change under a reader.
   const late = !root.classList.contains('live')

@@ -100,7 +100,7 @@ For network wake, look under HOME → Settings → Network → Home Network Setu
 
 ## Channels and set-top boxes
 
-Tap **Channels** in the top row. Sony shows only the keys the TV reports. Philips has no guide key, and DLNA has no channel keys.
+[See it on the website](https://shenrons-remote.vercel.app/channels.html). Tap **Channels** in the top row. Sony shows only the keys the TV reports. Philips has no guide key, and DLNA has no channel keys.
 
 <img src="docs/images/app-channels.webp" width="260" alt="Channel keys, guide and number pad">
 
@@ -133,8 +133,8 @@ Offline tests and emulator checks use simulated TV responses. Actual pairing, di
 
 The app plays a new launch animation once, for new installs and for updates. Tap or press Back to skip it. It stays off when Android animations are disabled, and later launches go straight to the remote. To show it again after a future update, raise `INTRO` in `MainActivity.kt`.
 
-The site is a static page in `site/` with a real-time WebGL scene. One scroll moves the camera through nine scenes: the phone in the dragon's coil, typing, casting, switching between three televisions, a pad to try, the comparison, compatibility, setup and the download. The phone and the televisions are geometry built in code, and the phone screens are captures of the app. The dragon is the Jade Orbit artwork with a depth map, baked by `web/dragon-map.py` from `site/assets/dragon.png` in commit 714414d. Everything on the television is a simulation, and the sample photo is painted in code. Reduced motion or Pause motion switches to still compositions. Browsers without hardware WebGL 2, or without scripts, get the same page with pictures.
+The site is a static page in `site/` with a real-time WebGL scene. One scroll moves the camera through nine scenes: the phone in the dragon's coil, typing, casting, switching between three televisions, a pad to try, the comparison, compatibility, setup and the download. The phone and the televisions are geometry built in code, and the phone screens are captures of the app. The dragon is the Jade Orbit artwork with a depth map, baked by `web/dragon-map.py` from `site/assets/dragon.png` in commit 714414d. Everything on the television is a simulation, and the sample photo is painted in code. Reduced motion or Pause motion switches to still compositions. Browsers without hardware WebGL 2, or without scripts, get the same page with pictures. The second page, `site/channels.html`, uses the same scene for a number pad to try, a set-top box checker and the HDMI-CEC steps.
 
 Build the APK as above, then copy it to `site/ShenronsRemote-2.4.apk`. APKs are excluded from Git. Run `node tools/site.cjs` and visit http://127.0.0.1:8772 for an hour. Opening `site/index.html` directly shows the still version, because browsers block WebGL textures from local files. For a trusted home network, pass the computer's private IPv4 address as an argument. The server restricts requests to the same IPv4 /24. The site and Android app work independently.
 
-The scene's source is in `web/`. After editing it run `npm ci` and `npm run build` there to regenerate `site/motion.js`. `site/index.html` and `site/style.css` are edited directly. `node check.mjs` takes pictures of any scene in Chrome, and `node test.mjs` checks the menu, pad, brand panels, downloads, screen sizes and fallbacks. Deployment needs no build step.
+The scene's source is in `web/`. After editing it run `npm ci` and `npm run build` there to regenerate `site/motion.js`. `site/index.html` and `site/style.css` are edited directly. `node check.mjs` takes pictures of any scene in Chrome, and `node test.mjs` checks the menu, pad, brand panels, downloads, screen sizes and fallbacks. Deployment needs no build step. Set `PAGE=channels.html` to take pictures of the second page.

@@ -20,6 +20,7 @@ PHOTO.width = 1600; PHOTO.height = 900
 paintPhoto(PHOTO.getContext('2d'), 1600, 900)
 export { PHOTO }
 export const QUERY = 'tamil songs'
+const genres = ['News', 'Sport', 'Films', 'Music', 'Kids', 'Nature']
 
 // `stand` is 'pedestal', 'blade' or 'feet', so a row of televisions reads as different sets.
 export function createTv(maxAnisotropy = 8, { stand = 'pedestal', detail = 1.5, light = true } = {}) {
@@ -68,7 +69,7 @@ export function createTv(maxAnisotropy = 8, { stand = 'pedestal', detail = 1.5, 
   spill.position.set(0, -1.1, 1.5)
   if (light) group.add(spill)
 
-  const state = { name: '', brand: '', hue: 158, typed: 0, mode: 'home', x: 1, y: 0, fx: 1, fy: 0, open: 0, wantOpen: 0, on: 0 }
+  const state = { name: '', brand: '', hue: 158, typed: 0, mode: 'home', x: 1, y: 0, fx: 1, fy: 0, open: 0, wantOpen: 0, on: 0, channel: 12, entry: '', guide: false }
   let dirty = true
 
   function wallpaper() {
@@ -184,7 +185,70 @@ export function createTv(maxAnisotropy = 8, { stand = 'pedestal', detail = 1.5, 
     g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = font(112, 750); g.fillText(state.name, 84, 326)
     g.font = font(44, 550); g.fillStyle = 'rgba(255,255,255,.82)'; g.fillText(state.brand, 90, 396)
   }
+  // A made-up channel. The number appears as it is typed, then the picture changes.
+  function live(source) {
+    const hue = hues[state.channel % 10], name = genres[state.channel % 6]
+    const q = g.createLinearGradient(0, 0, W, H)
+    q.addColorStop(0, `hsl(${hue} 70% 27%)`); q.addColorStop(1, `hsl(${hue + 26} 80% 5%)`)
+    g.fillStyle = q; g.fillRect(0, 0, W, H)
+    g.lineWidth = 2
+    for (let i = 0; i < 15; i++) { g.strokeStyle = `hsl(${hue} 90% 76% / ${.32 - i * .019})`; g.beginPath(); g.arc(W * (.2 + (state.channel % 5) * .16), H * 1.02, 110 + i * 62, 0, 7); g.stroke() }
+    g.textBaseline = 'alphabetic'; g.textAlign = 'left'
+    if (source) { g.fillStyle = 'rgba(1,10,7,.7)'; pill(W - 468, 62, 392, 66, 33); g.fill(); g.fillStyle = '#5dffb4'; g.font = font(30, 650); g.fillText(source, W - 436, 106) }
+    if (state.guide) {
+      g.fillStyle = 'rgba(1,10,7,.84)'; g.fillRect(0, 0, W, H)
+      g.fillStyle = '#fff'; g.font = font(54, 700); g.fillText('Guide', 76, 122)
+      const first = Math.max(1, state.channel - 2)
+      for (let i = 0; i < 5; i++) {
+        const n = first + i, on = n === state.channel, y = 170 + i * 98
+        g.fillStyle = on ? '#e9fff4' : 'rgba(24,62,48,.85)'; pill(76, y, W - 152, 84, 18); g.fill()
+        g.fillStyle = on ? '#02150d' : '#d5e8df'; g.font = font(38, 700); g.fillText(n, 112, y + 56); g.fillText(genres[n % 6], 260, y + 56)
+      }
+      return
+    }
+    g.fillStyle = '#fff'; g.font = font(120, 750); g.fillText(name, 80, H - 142)
+    g.font = font(40, 550); g.fillStyle = 'rgba(255,255,255,.82)'; g.fillText(`Channel ${state.channel}`, 88, H - 78)
+    const text = state.entry ? state.entry + '–' : String(state.channel)
+    g.font = font(170, 750)
+    g.fillStyle = state.entry ? '#5dffb4' : '#fff'; g.fillText(text, 78, 200)
+  }
+  function choose(title, brand, rows, selected) {
+    wallpaper()
+    g.fillStyle = 'rgba(1,8,6,.72)'; g.fillRect(0, 0, W, H)
+    g.textAlign = 'left'
+    g.fillStyle = '#5dffb4'; g.font = font(30, 650); g.fillText(brand, 80, 118)
+    g.fillStyle = '#fff'; g.font = font(64, 700); g.fillText(title, 78, 200)
+    rows.forEach((t, i) => {
+      const y = 282 + i * 112, on = i === selected
+      g.fillStyle = on ? '#41efa6' : '#12241e'; pill(78, y, 620, 92, 24); g.fill()
+      g.fillStyle = on ? '#02150d' : '#d5e8df'; g.font = font(36, 700); g.fillText(t, 114, y + 58)
+    })
+  }
+  let tuning
+  function commit() {
+    clearTimeout(tuning)
+    if (+state.entry) state.channel = +state.entry
+    state.entry = ''; dirty = true
+  }
+  function tune(name) {
+    show('live')
+    if (/^\d$/.test(name)) {
+      state.guide = false
+      state.entry = (state.entry.length > 3 ? '' : state.entry) + name
+      clearTimeout(tuning); tuning = setTimeout(commit, 1300)
+    } else {
+      if (name === 'Up' || name === 'Down') { state.entry = ''; clearTimeout(tuning); state.channel = Math.min(9999, Math.max(1, state.channel + (name === 'Up' ? 1 : -1))) }
+      if (name === 'Guide') { commit(); state.guide = !state.guide }
+      if (name === 'OK') { commit(); state.guide = false }
+      if (name === 'Back') { clearTimeout(tuning); state.entry = ''; state.guide = false }
+    }
+    dirty = true
+  }
   const modes = {
+    live: () => live(''), cec: () => live('HDMI 1: set-top box'),
+    ignored: () => centred('No response', 'This box only listens to its own remote', 'HDMI 1: set-top box'),
+    boxmenu: () => choose('HDMI-CEC', 'Set-top box settings', ['Off', 'On'], 1),
+    tuningkeys: () => choose('Device Control Keys', 'Sony BRAVIA', ['None', 'Normal', 'Tuning Keys'], 2),
     home, typing, named,
     photo: () => g.drawImage(PHOTO, 0, 0, W, H),
     off: () => { g.fillStyle = '#000'; g.fillRect(0, 0, W, H) },
@@ -206,7 +270,7 @@ export function createTv(maxAnisotropy = 8, { stand = 'pedestal', detail = 1.5, 
     },
   }
   function paint() { modes[state.mode](); texture.needsUpdate = true; dirty = false }
-  function show(mode) { if (state.mode !== mode) { state.mode = mode; state.open = state.wantOpen = 0; dirty = true } }
+  function show(mode) { if (state.mode !== mode) { state.mode = mode; state.open = state.wantOpen = 0; state.guide = false; dirty = true } }
   function type(n) { show('typing'); if (Math.floor(n) !== Math.floor(state.typed)) dirty = true; state.typed = n }
   function key(name) {
     show('home')
@@ -234,5 +298,5 @@ export function createTv(maxAnisotropy = 8, { stand = 'pedestal', detail = 1.5, 
     led.material.color.set(state.on > .4 ? '#41efa6' : '#b3372b')
   }
   document.fonts?.ready.then(() => { dirty = true })
-  return { group, state, show, type, key, update, redraw: () => { dirty = true }, flash: () => { flash = 1 } }
+  return { group, state, show, type, key, tune, update, redraw: () => { dirty = true }, flash: () => { flash = 1 } }
 }

@@ -4,6 +4,12 @@ import { crisp, jade } from './glass.js'
 // Screen space matches the 1080 x 2400 captures of the app.
 const SH = 3.1, SW = SH * 1080 / 2400, K = SH / 2400
 const sx = x => (x / 1080 - .5) * SW, sy = y => (.5 - y / 2400) * SH
+// Key positions in the capture of the Channels sheet: three columns, five rows. Each reaches halfway into the gaps, for thumbs.
+const sheet = [[1203, 'Down', 'Guide', 'Up'], [1403, '1', '2', '3'], [1590, '4', '5', '6'], [1777, '7', '8', '9'], [1964, 'Back', '0', 'OK']]
+export const KEYPAD = Object.fromEntries(sheet.flatMap(([y, ...row]) => row.map((name, i) => {
+  const x = 58 + i * 329.5, z = .005, a = [sx(x - 11), sx(x + 317)], b = [sy(y + 175), sy(y - 12)], cx = (a[0] + a[1]) / 2, cy = (b[0] + b[1]) / 2
+  return [name, { left: [a[0], cy, z], right: [a[1], cy, z], bottom: [cx, b[0], z], top: [cx, b[1], z] }]
+})))
 export const DIAL = { x: 540, y: 1163, r: 453, ok: 177 }
 
 function rounded(w, h, r, x = 0, y = 0) {
@@ -42,7 +48,8 @@ export function createPhone(images, anisotropy = 8) {
   }
   const full = texture(images.remote)
   const bare = texture(withoutControls(images.remote))
-  const shots = { remote: full, keyboard: texture(images.keyboard), cast: texture(images.cast), saved: texture(images.saved) }
+  const shots = { remote: full }
+  for (const name of ['keyboard', 'cast', 'saved', 'channels']) if (images[name]) shots[name] = texture(images[name])
 
   const W = SW + .075, H = SH + .075, D = .13
   const titanium = new THREE.MeshPhysicalMaterial({ color: '#7d8b86', metalness: 1, roughness: .36, clearcoat: .25, clearcoatRoughness: .35, envMapIntensity: 1.15 })
