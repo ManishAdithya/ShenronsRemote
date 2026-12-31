@@ -22,7 +22,7 @@ Available buttons depend on the TV. Fire TV and Roku are not supported.
 
 ## Deployments
 
-Major releases only. Smaller updates (v1.1, v1.2, v1.5 and v1.6) are left out.
+Major releases only. Smaller updates (v1.1, v1.2 and v1.5 to v1.7) are left out.
 
 | Version | Date | What changed | Download |
 | --- | --- | --- | --- |
@@ -30,16 +30,15 @@ Major releases only. Smaller updates (v1.1, v1.2, v1.5 and v1.6) are left out.
 | **v2.2** | 31 Dec 2026 | Jade Orbit design with a glass directional pad and touch lighting. First public website, on Vercel. | [APK](https://shenrons-remote.vercel.app/ShenronsRemote-2.2.apk) |
 | **v2.1** | 31 Dec 2026 | Android TV and Google TV support, with six-character pairing and encrypted reconnection. | — |
 | **v2.0** | 31 Dec 2026 | Beyond Sony: Samsung, LG webOS, Philips and DLNA, plus saved TVs. | — |
-| **v1.7** | 31 Dec 2026 | Rebuilt interface with flat charcoal surfaces and one emerald accent. | — |
 | **v1.4** | 30 Dec 2026 | Casting for local photos, videos and music, and a screen mirroring shortcut. | — |
 | **v1.3** | 30 Dec 2026 | YouTube grid typing. | — |
 | **v1.0** | 30 Dec 2026 | First release, as Home Remote for the Sony BRAVIA KDL-50W900B: discovery, PIN pairing, live volume and reconnection. | — |
 
 Every version updates in place and keeps your paired TV.
 
-| v1.1 | v1.6 | v1.7 | v2.3 |
-| --- | --- | --- | --- |
-| ![Blue first design](docs/images/app-v1.1.webp) | ![Green dragon-scale pad with a gold OK button](docs/images/app-v1.6.webp) | ![Flat charcoal design](docs/images/app-v1.7.webp) | ![Jade Orbit glass design](docs/images/app-v2.3.webp) |
+| v1.1 | v1.6 | v2.3 |
+| --- | --- | --- |
+| ![Blue first design](docs/images/app-v1.1.webp) | ![Green dragon-scale pad with a gold OK button](docs/images/app-v1.6.webp) | ![Jade Orbit glass design](docs/images/app-v2.3.webp) |
 
 The website runs at [shenrons-remote.vercel.app](https://shenrons-remote.vercel.app). The `site/` folder is published to Vercel as it is, with no build step.
 
